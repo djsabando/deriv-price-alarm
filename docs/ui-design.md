@@ -1,0 +1,1018 @@
+
+# Deriv Price Alarm — UI/UX Design Specification
+
+| Property | Value |
+|---|---|
+| Project | Deriv Price Alarm |
+| Target version | v0.2.0 |
+| UI framework | Jetpack Compose |
+| Design system | Material 3 |
+| Default theme | Dark Mode |
+| Status | Approved visual design |
+
+## 1. Design Philosophy
+
+Deriv Price Alarm follows a modern, minimalist visual
+design inspired by financial monitoring dashboards.
+
+The interface shall prioritize:
+
+- Visual clarity.
+- Fast access to information.
+- Efficient alarm management.
+- Consistent navigation.
+- Immediate identification of alarm types.
+- Minimal visual distractions.
+- Accessibility during nighttime usage.
+
+The application is a monitoring and alert management
+tool, not a trading or technical analysis platform.
+
+## 2. Design System
+
+### 2.1. Dark Mode Color Palette
+
+| Token | Hexadecimal | Usage |
+|---|---|---|
+| Background | #080E19 | Main screen background |
+| Surface | #151E2D | Cards and containers |
+| Primary | #2563EB | Primary actions |
+| Primary Accent | #60A5FA | Selected navigation and IN labels |
+| Success | #34D399 | Healthy status and ascending direction |
+| Danger | #FB7185 | Descending direction and alerts |
+| Error | #DC2626 | Stop alarm and destructive actions |
+| Text Primary | #FFFFFF | Main text |
+| Text Secondary | #94A3B8 | Supporting text |
+| Text Muted | #64748B | Inactive information |
+| Text Supporting | #CBD5E1 | Secondary headings |
+| Border | #263244 | Dividers and borders |
+| Icon Background | #223047 | Icon containers |
+| Connection Background | #10271F | Healthy connection card |
+| Connection Text | #94B9A9 | Connection description |
+| Entry Background | #1E3A5F | IN label background |
+| Take Profit Background | #123B32 | TP label background |
+| Active Switch | #059669 | Enabled alarm switches |
+| Inactive Switch | #475569 | Disabled alarm switches |
+| Triggered Background | #351B29 | Triggered alarm indicator |
+| Triggered Icon Background | #502337 | Triggered alarm icon |
+
+### 2.2. Light Mode Color Palette
+
+| Token | Hexadecimal | Usage |
+|---|---|---|
+| Background | #F1F5F9 | Main screen background |
+| Surface | #FFFFFF | Cards and containers |
+| Primary | #2563EB | Primary actions |
+| Primary Accent | #2563EB | Selected navigation and IN labels |
+| Success | #15803D | Healthy status and ascending direction |
+| Danger | #E11D48 | Descending direction and alerts |
+| Error | #DC2626 | Stop alarm and destructive actions |
+| Text Primary | #0F172A | Main text |
+| Text Secondary | #64748B | Supporting text |
+| Text Supporting | #475569 | Secondary headings |
+| Border | #E2E8F0 | Dividers and borders |
+| Icon Background | #F1F5F9 | Icon containers |
+| Connection Background | #DCFCE7 | Healthy connection card |
+| Connection Text | #166534 | Connection description |
+| Entry Background | #DBEAFE | IN label background |
+| Take Profit Background | #DCFCE7 | TP label background |
+| Active Switch | #059669 | Enabled alarm switches |
+| Inactive Switch | #CBD5E1 | Disabled alarm switches |
+| Triggered Background | #FFE4E6 | Triggered alarm indicator |
+| Triggered Icon Background | #FECDD3 | Triggered alarm icon |
+
+### 2.3. Semantic Colors
+
+Colors shall communicate consistent meanings throughout
+the application.
+
+- Blue: primary actions and IN alarm identification.
+- Green: healthy monitoring, TP identification,
+  active alarms and ascending price conditions.
+- Rose: descending price conditions and triggered status.
+- Red: stop alarm actions and destructive operations.
+- Gray: inactive states and secondary information.
+
+Color shall not be the only indicator of an alarm's
+type, direction or status.
+
+Text labels and icons shall provide additional context.
+
+### 2.4. Typography
+
+The application shall use the default Android system
+font through Material 3 typography.
+
+| Element | Font Size | Weight |
+|---|---|---|
+| Screen title | 24sp | Bold |
+| Application title | 22sp | Bold |
+| Section title | 16sp | SemiBold |
+| Instrument price | 20sp | Bold |
+| Instrument detail price | 32sp | Bold |
+| Triggered price | 28sp | Bold |
+| Card title | 14sp | Medium |
+| Primary button | 16sp | Medium |
+| Supporting text | 12sp | Normal |
+| Alarm type label | 11sp | Medium |
+| Navigation label | 12sp | Medium |
+
+Prices should use tabular numerals where supported
+to minimize visual movement during price updates.
+
+Typography shall respect Android font scaling.
+
+### 2.5. Spacing System
+
+The layout shall follow a consistent spacing system
+based on multiples of 4dp.
+
+| Token | Value |
+|---|---|
+| Extra small | 4dp |
+| Small | 8dp |
+| Medium | 12dp |
+| Standard | 16dp |
+| Large | 24dp |
+| Extra large | 32dp |
+
+### 2.6. Component Dimensions
+
+| Component | Value |
+|---|---|
+| Screen horizontal padding | 16dp |
+| Standard card padding | 12dp |
+| Large card padding | 16dp |
+| Standard card corner radius | 12dp |
+| Large card corner radius | 16dp |
+| Icon container corner radius | 8dp |
+| Primary button corner radius | 12dp |
+| Primary button minimum height | 48dp |
+| Standard icon size | 24dp |
+| Alarm icon container | 36-40dp |
+| Minimum interactive touch target | 48dp |
+
+Visual dimensions may be adjusted during implementation
+to accommodate different screen sizes and accessibility
+requirements without changing the approved visual identity.
+
+### 2.7. Iconography
+
+Icons shall follow a consistent outlined visual style.
+
+| Element | Icon Concept |
+|---|---|
+| Home | Dashboard |
+| Alarms | Bell |
+| Settings | Gear |
+| Boom instrument | Trending up |
+| Crash instrument | Trending down |
+| Ascending alarm | Arrow up-right |
+| Descending alarm | Arrow down-right |
+| New alarm | Plus |
+| Edit | Pencil |
+| Delete | Trash |
+| Context menu | Vertical ellipsis |
+| IN | Entry |
+| TP | Target |
+| Dark mode | Moon |
+| Light mode | Sun |
+| Triggered alarm | Ringing bell |
+| Stop alarm | Bell off |
+| Connectivity | Activity / Wi-Fi |
+| Battery | Battery charging |
+| Information | Info |
+| Back | Left arrow |
+
+Boom and Crash icons identify the instrument family.
+They do not represent actual short-term price movement.
+
+## 3. Theme Management
+
+The application shall provide two complete themes:
+
+- Dark Mode.
+- Light Mode.
+
+Dark Mode shall be the default theme.
+
+Theme selection shall be controlled exclusively from
+the Settings screen.
+
+All screens and reusable components shall consume
+centralized theme values.
+
+Hardcoded component colors should be avoided.
+
+Changing the theme shall:
+
+- Update the entire interface.
+- Preserve the current navigation destination.
+- Preserve existing alarms.
+- Preserve the monitoring service.
+- Preserve active sound playback.
+- Persist the selected preference.
+
+System status and navigation bars shall visually
+integrate with the selected theme.
+
+## 4. Navigation Architecture
+
+The application shall contain three primary destinations:
+
+- Home.
+- Alarms.
+- Settings.
+
+These destinations shall be accessible through a
+persistent bottom navigation bar.
+
+Secondary destinations:
+
+- Instrument Detail.
+- New Alarm.
+- Edit Alarm.
+- Triggered Alarm.
+- Sound Selection.
+- Monitoring Service Details.
+
+### 4.1. Navigation Flow
+
+Home
+  -> Instrument Detail
+       -> New Alarm
+       -> Edit Alarm
+  -> New Alarm
+  -> Edit Alarm
+  -> Settings
+
+Alarms
+  -> New Alarm
+  -> Edit Alarm
+
+Settings
+  -> Sound Selection
+  -> Monitoring Service Details
+  -> Android Battery Settings
+
+Any active screen
+  -> Triggered Alarm presentation
+
+The triggered alarm presentation shall take priority
+when an audible price alarm is activated.
+
+The bottom navigation bar shall not be displayed on
+the dedicated triggered alarm screen.
+
+## 5. Home Screen
+
+### 5.1. Purpose
+
+Provide an immediate overview of instrument prices,
+monitoring health and configured alarms.
+
+### 5.2. Layout
+
+The screen shall contain the following elements
+in vertical order:
+
+1. Application header.
+2. Global connection status card.
+3. Instruments section.
+4. Instrument cards in a 2x2 grid.
+5. My Alarms section.
+6. Alarm cards.
+7. New Alarm button.
+8. Bottom navigation bar.
+
+### 5.3. Header
+
+Title:
+
+Deriv Price Alarm
+
+Subtitle:
+
+Market monitoring
+
+A settings icon shall appear on the right side
+of the header.
+
+### 5.4. Global Connection Status Card
+
+Healthy state:
+
+- Green status indicator.
+- "Monitoreo activo".
+- Healthy instrument count, such as 4/4.
+- "Todos los instrumentos conectados".
+
+Additional states shall include:
+
+- Connecting.
+- Partially connected.
+- Reconnecting.
+- Disconnected.
+
+Connection information shall reflect actual
+monitoring health rather than only WebSocket status.
+
+### 5.5. Instrument Grid
+
+The instrument grid shall maintain the following order:
+
+| Left Column | Right Column |
+|---|---|
+| Boom 1000 | Boom 900 |
+| Crash 900 | Crash 600 |
+
+Each card shall display:
+
+- Instrument family icon.
+- Instrument name.
+- Current price.
+- Active alarm count.
+
+Selecting a card shall open its Instrument Detail screen.
+
+Unavailable or stale prices shall not be presented
+as current live prices.
+
+### 5.6. My Alarms Section
+
+The section shall display alarm cards and the
+total active alarm count.
+
+Each card shall support:
+
+- Alarm type identification.
+- Target price presentation.
+- Activation and deactivation.
+- Editing.
+- Deletion.
+
+### 5.7. New Alarm Button
+
+A full-width blue primary button shall display:
+
++ Nueva alarma
+
+Selecting it shall open the alarm creation form.
+
+## 6. Alarm Card Component
+
+The alarm card shall be reusable across Home,
+Alarms and Instrument Detail screens.
+
+### 6.1. Card Structure
+
+From left to right:
+
+- Direction icon container.
+- Instrument name or alarm purpose.
+- IN or TP label.
+- Target price and comparison operator.
+- Activation switch.
+- Context menu.
+
+### 6.2. Alarm Type Labels
+
+IN:
+
+- Blue text.
+- Blue-tinted background.
+- Label: IN.
+
+TP:
+
+- Green text.
+- Green-tinted background.
+- Label: TP.
+
+### 6.3. Direction Indicators
+
+Ascending:
+
+- Up-right arrow.
+- Green accent.
+- Greater-than-or-equal comparison operator.
+
+Descending:
+
+- Down-right arrow.
+- Rose accent.
+- Less-than-or-equal comparison operator.
+
+Direction shall be automatically determined by
+instrument and alarm type.
+
+### 6.4. Alarm States
+
+Active:
+
+- Enabled switch.
+- Green switch track.
+
+Inactive:
+
+- Disabled switch.
+- Gray switch track.
+- "Desactivada" status text.
+
+Triggered:
+
+- Disabled switch.
+- Rose status text.
+- "Disparada" label.
+
+### 6.5. Context Menu
+
+The context menu shall contain exactly two actions:
+
+- Editar.
+- Eliminar.
+
+Edit shall use a pencil icon.
+
+Delete shall use a trash icon and a destructive accent.
+
+Deletion shall require confirmation.
+
+Alarm duplication shall not be included.
+
+## 7. New Alarm and Edit Alarm Screens
+
+### 7.1. Layout
+
+The form shall contain:
+
+1. Screen title.
+2. Instrument selection.
+3. Alarm type selection.
+4. Target price input.
+5. Automatic direction card.
+6. Primary confirmation button.
+
+### 7.2. Instrument Selection
+
+Available instruments:
+
+- Boom 1000.
+- Boom 900.
+- Crash 900.
+- Crash 600.
+
+Only one instrument may be selected.
+
+When opened from Instrument Detail, the corresponding
+instrument shall be preselected.
+
+### 7.3. Alarm Type Selection
+
+Two selectable cards shall appear side by side.
+
+IN card:
+
+- Entry icon.
+- IN label.
+- Entry subtitle.
+
+TP card:
+
+- Target icon.
+- TP label.
+- Take Profit subtitle.
+
+The selected card shall use a highlighted background
+and border.
+
+### 7.4. Target Price Input
+
+The input shall support decimal numeric values.
+
+The entered value shall be validated before saving.
+
+### 7.5. Automatic Direction Card
+
+The direction card shall display:
+
+- Direction icon.
+- Ascendente or Descendente.
+- Human-readable triggering condition.
+
+The direction shall update immediately when the
+instrument or alarm type changes.
+
+The user shall not manually select the direction.
+
+### 7.6. Primary Action
+
+Creation mode:
+
+- Title: Nueva alarma.
+- Button: Crear alarma.
+
+Editing mode:
+
+- Title: Editar alarma.
+- Button: Guardar cambios.
+
+Editing shall reuse the same form and preload
+the existing alarm values.
+
+### 7.7. Validation Feedback
+
+Invalid prices shall display clear validation feedback.
+
+If the current price already satisfies the selected
+condition, the interface should warn the user that
+the alarm may trigger immediately.
+
+## 8. Alarm Management Screen
+
+### 8.1. Purpose
+
+Provide centralized management of all configured alarms.
+
+### 8.2. Layout
+
+1. Screen header.
+2. New alarm shortcut.
+3. Summary counters.
+4. Instrument filter.
+5. Status filters.
+6. Filtered alarm count.
+7. Alarm list.
+8. New Alarm button.
+9. Bottom navigation bar.
+
+### 8.3. Header
+
+Title:
+
+Alarmas
+
+Subtitle:
+
+Administra tus alertas de precio
+
+A blue plus button shall appear on the right.
+
+### 8.4. Summary Counters
+
+Three summary cards shall display:
+
+- Totales.
+- Activas.
+- Disparadas.
+
+Active counts shall use the success accent.
+
+Triggered counts shall use the rose accent.
+
+### 8.5. Instrument Filter
+
+A dropdown shall provide:
+
+- Todos.
+- Boom 1000.
+- Boom 900.
+- Crash 900.
+- Crash 600.
+
+### 8.6. Status Filters
+
+Selectable filter chips:
+
+- Todas.
+- Activas.
+- Inactivas.
+- Disparadas.
+
+Instrument and status filters shall work together.
+
+The selected filter shall use the primary blue color.
+
+### 8.7. Empty State
+
+When no alarms match the selected filters, display:
+
+- Bell-off icon.
+- "No hay alarmas en este filtro".
+
+## 9. Instrument Detail Screen
+
+### 9.1. Purpose
+
+Provide an instrument-specific monitoring and
+alarm management view.
+
+### 9.2. Layout
+
+1. Back navigation.
+2. Instrument name and family icon.
+3. Current price card.
+4. Alarm summary counters.
+5. Instrument-specific alarm list.
+6. New Alarm button.
+7. Bottom navigation bar.
+
+### 9.3. Current Price Card
+
+The card shall display:
+
+- "Precio actual".
+- Current instrument price.
+- Individual connection status.
+- Live indicator when price updates are healthy.
+- Supporting connection information.
+
+### 9.4. Summary Counters
+
+Three cards shall display:
+
+- Alarmas.
+- Activas.
+- Inactivas.
+
+Triggered alarms shall remain identifiable through
+their individual status labels.
+
+### 9.5. Alarm List
+
+Only alarms associated with the selected instrument
+shall be displayed.
+
+Alarm cards may display the alarm purpose instead
+of repeating the instrument name.
+
+Available actions:
+
+- Activate.
+- Deactivate.
+- Reactivate.
+- Edit.
+- Delete.
+
+### 9.6. New Alarm Action
+
+The selected instrument shall be automatically
+preselected in the creation form.
+
+### 9.7. Excluded Elements
+
+The Instrument Detail screen shall not contain:
+
+- Price charts.
+- Candlestick charts.
+- Technical indicators.
+- Trading controls.
+
+## 10. Settings Screen
+
+### 10.1. Header
+
+Title:
+
+Ajustes
+
+Subtitle:
+
+Personaliza tu experiencia
+
+### 10.2. Appearance Section
+
+Section title:
+
+APARIENCIA
+
+Available setting:
+
+- Modo oscuro.
+
+A switch shall enable or disable Dark Mode.
+
+The setting shall display a moon or sun icon
+according to the selected theme.
+
+### 10.3. Sound and Alarms Section
+
+Section title:
+
+SONIDO Y ALARMAS
+
+Available settings:
+
+- Sonido de alarma IN.
+- Sonido de alarma TP.
+- Volumen de alarma.
+- Probar sonido.
+
+IN and TP sounds shall be independently configurable.
+
+Sound selection shall support the bundled application
+sound and supported device alarm tones.
+
+Sound testing shall not create or trigger a price alarm.
+
+### 10.4. Monitoring and Connectivity Section
+
+Section title:
+
+MONITOREO Y CONECTIVIDAD
+
+Available settings:
+
+- Estado del servicio.
+- Alerta de desconexión.
+- Optimización de batería.
+
+The service status shall display the actual number
+of healthy instruments.
+
+The connection warning setting shall provide
+an enable/disable switch.
+
+Battery optimization shall display the actual
+Android battery restriction status.
+
+### 10.5. Information Section
+
+Section title:
+
+INFORMACIÓN
+
+Available information:
+
+- Acerca de la aplicación.
+- Application name.
+- Installed application version.
+
+## 11. Triggered Alarm Screen
+
+### 11.1. Purpose
+
+Allow immediate identification of triggered alarms
+and provide a clear global stop action.
+
+The interface shall be suitable for users waking up
+during nighttime monitoring.
+
+### 11.2. Layout
+
+1. Large alarm indicator.
+2. Triggered alarm title.
+3. Supporting description.
+4. Triggered alarm information cards.
+5. Global stop sound button.
+6. Current monitoring status.
+
+### 11.3. Alarm Indicator
+
+The active alarm indicator shall contain:
+
+- Large circular background.
+- Ringing bell icon.
+- Rose accent.
+
+Title:
+
+¡Alarma disparada!
+
+Subtitle:
+
+Precio objetivo alcanzado
+
+### 11.4. Triggered Alarm Information Card
+
+Each card shall display:
+
+- Instrument family icon.
+- Instrument name.
+- IN or TP label.
+- Target price.
+- Comparison operator.
+- Detected price.
+- Trigger timestamp.
+
+The detected price shall receive strong visual emphasis.
+
+The timestamp shall represent the actual trigger event,
+not the current time when the screen is opened.
+
+### 11.5. Multiple Triggered Alarms
+
+Multiple triggered alarms shall appear as separate
+information cards within the same alarm session.
+
+Newly triggered alarms shall be added to the
+existing presentation.
+
+The first triggered alarm's sound shall continue.
+
+Sounds shall not overlap.
+
+### 11.6. Global Stop Button
+
+A prominent full-width red button shall display:
+
+Detener sonido
+
+The button shall:
+
+- Stop current price alarm playback.
+- Silence the active alarm session.
+- Preserve triggered alarm records.
+- Preserve background monitoring.
+
+The screen shall provide clear visual feedback
+after the alarm has been silenced.
+
+### 11.7. Monitoring Status
+
+A supporting status indicator shall display the
+actual monitoring health.
+
+Example:
+
+Monitoreo activo · 4/4 instrumentos
+
+### 11.8. Locked Screen Presentation
+
+The intended experience shall resemble a native
+Android alarm presentation.
+
+When supported and permitted:
+
+- Wake the device screen.
+- Display triggered alarm information.
+- Allow stopping the sound without unlocking.
+
+This behavior depends on Android permissions
+and full-screen presentation restrictions.
+
+Notification-based controls shall remain available
+as a fallback.
+
+## 12. Price Presentation
+
+Prices shall follow a consistent numeric format.
+
+Example:
+
+12,845.327
+
+The format shall use:
+
+- Thousands separators.
+- Decimal point.
+- Three decimal places for display.
+- Consistent numeric alignment.
+
+Internal price comparisons shall use the original
+numeric values rather than rounded display values.
+
+Alarm conditions shall use the corresponding
+comparison operator.
+
+Examples:
+
+IN - Boom 1000: <= 12,700.000
+
+TP - Boom 1000: >= 12,900.000
+
+IN - Crash 900: >= 6,600.000
+
+TP - Crash 900: <= 6,400.000
+
+## 13. Reusable Compose Components
+
+The following reusable components are proposed:
+
+| Component | Responsibility |
+|---|---|
+| MarketCard | Instrument price summary |
+| AlarmCard | Alarm presentation and actions |
+| AlarmTypeBadge | IN and TP identification |
+| DirectionIcon | Ascending or descending condition |
+| ConnectionStatusCard | Global monitoring health |
+| SummaryCounterCard | Numeric summary |
+| AlarmStatusSwitch | Alarm activation control |
+| PrimaryActionButton | Main screen actions |
+| SettingsItem | Settings row |
+| SettingsSwitchItem | Toggle-based settings |
+| SectionHeader | Consistent section headings |
+| AppBottomNavigation | Primary navigation |
+| TriggeredAlarmCard | Trigger event information |
+| EmptyState | Empty lists and filtered results |
+| ConfirmationDialog | Destructive action confirmation |
+
+Components shall receive their data and event callbacks
+through parameters.
+
+Reusable visual components shall not directly manage
+WebSocket connections, alarm persistence or audio playback.
+
+## 14. Proposed UI Package Structure
+
+ui/
+  theme/
+    Color.kt
+    Theme.kt
+    Type.kt
+    Dimensions.kt
+
+  components/
+    MarketCard.kt
+    AlarmCard.kt
+    AlarmTypeBadge.kt
+    DirectionIcon.kt
+    ConnectionStatusCard.kt
+    SummaryCounterCard.kt
+    AlarmStatusSwitch.kt
+    PrimaryActionButton.kt
+    SettingsItem.kt
+    SectionHeader.kt
+    AppBottomNavigation.kt
+    TriggeredAlarmCard.kt
+    EmptyState.kt
+    ConfirmationDialog.kt
+
+  screens/
+    HomeScreen.kt
+    AlarmsScreen.kt
+    InstrumentDetailScreen.kt
+    AlarmFormScreen.kt
+    SettingsScreen.kt
+    TriggeredAlarmScreen.kt
+    SoundSelectionScreen.kt
+    MonitoringDetailsScreen.kt
+
+  navigation/
+    AppNavigation.kt
+    AppDestination.kt
+
+This structure is an implementation proposal and
+may evolve during development.
+
+## 15. Responsive Layout and Accessibility
+
+The interface shall:
+
+- Support different Android screen sizes.
+- Respect system window insets.
+- Support vertical scrolling when required.
+- Keep important actions accessible.
+- Respect system font scaling.
+- Provide accessible descriptions for icons.
+- Maintain sufficient text contrast.
+- Provide adequate interactive touch targets.
+- Avoid relying exclusively on color.
+- Support both Dark Mode and Light Mode.
+
+Long alarm lists should use efficient lazy layouts.
+
+Frequent price updates shall not reset scroll
+positions, form inputs or navigation state.
+
+## 16. Preview and Visual Validation
+
+Reusable components and screens shall provide
+Compose previews where practical.
+
+Previews should include:
+
+- Dark Mode.
+- Light Mode.
+- Active alarms.
+- Inactive alarms.
+- Triggered alarms.
+- Healthy connection.
+- Disconnected state.
+- Empty alarm lists.
+- Multiple triggered alarms.
+
+Preview data shall be fictional and shall not
+connect to the live monitoring service.
+
+Final visual validation shall be performed using
+the Android emulator and a physical device.
+
+## 17. Design Constraints
+
+The following constraints shall be preserved:
+
+- Approved Home screen visual identity.
+- Four instruments arranged in a 2x2 grid.
+- Consistent IN and TP identification.
+- Automatic alarm direction.
+- Independent IN and TP alarms.
+- One global stop sound action.
+- No overlapping alarm sounds.
+- Theme switch located exclusively in Settings.
+- No price charts.
+- No alarm duplication.
+- No automated trading controls.
+
+The approved visual prototypes shall remain the
+reference for screen composition and appearance.
