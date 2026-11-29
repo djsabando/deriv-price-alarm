@@ -139,12 +139,47 @@ class PriceMonitoringService : Service() {
         return alarmController.getAlarmsBySymbol(symbol)
     }
 
-    fun addAlarm(alarm: PriceAlarm) {
 
-        alarmController.addAlarm(alarm)
+    fun addAlarm(alarm: PriceAlarm): Boolean {
 
-        onAlarmsChanged?.invoke()
+        val added = alarmController.addAlarm(alarm)
+
+        if (added) {
+
+            onAlarmsChanged?.invoke()
+        }
+
+        return added
     }
+
+
+    fun updateAlarm(
+        id: String,
+        symbol: String,
+        targetPrice: Double,
+        alarmType: AlarmType
+    ): Boolean {
+
+        val updated = alarmController.updateAlarm(
+
+            id = id,
+
+            symbol = symbol,
+
+            targetPrice = targetPrice,
+
+            alarmType = alarmType
+        )
+
+        if (updated) {
+
+            onAlarmsChanged?.invoke()
+        }
+
+        return updated
+    }
+
+
 
     fun removeAlarm(id: String) {
 
@@ -817,11 +852,13 @@ class PriceMonitoringService : Service() {
         val direction =
             if (alarm.isAscending) "≥" else "≤"
 
+
         val alarmDescription =
-            "$marketName\n" +
+            "$marketName · ${alarm.alarmType.name}\n" +
                     "Objetivo: $direction " +
                     "${formatPrice(alarm.targetPrice)}\n" +
                     "Detectado: ${formatPrice(detectedPrice)}"
+
 
         soundingAlarms.add(alarmDescription)
 

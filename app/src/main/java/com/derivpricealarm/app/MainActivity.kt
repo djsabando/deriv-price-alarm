@@ -602,6 +602,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(alarmSoundContainer)
     }
 
+
     private fun addAlarmFromForm() {
 
         val service = monitoringService
@@ -643,38 +644,60 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        // Obtener la dirección seleccionada
+
         val isAscending =
             directionGroup.checkedRadioButtonId ==
                     ascendingRadio.id
 
+        // Determinar el tipo de alarma
+
+        val alarmType = market.getAlarmType(isAscending)
+
         // Crear la alarma
 
         val alarm = PriceAlarm(
+
             symbol = market.symbol,
+
             targetPrice = targetPrice,
-            isAscending = isAscending
+
+            alarmType = alarmType
         )
 
-        // Registrar en el controlador
+        // Registrar la alarma mediante el servicio
 
-        service.addAlarm(alarm)
+        val added = service.addAlarm(alarm)
+
+        if (!added) {
+
+            Toast.makeText(
+                this,
+                "No se pudo agregar la alarma",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
 
         targetPriceInput.text.clear()
 
         Toast.makeText(
             this,
-            "Alarma creada para ${market.displayName}",
+            "Alarma ${alarmType.name} creada para ${market.displayName}",
             Toast.LENGTH_SHORT
         ).show()
 
         android.util.Log.d(
             "PRICE_ALARM",
             "Nueva alarma: ${alarm.symbol} | " +
+                    "Tipo: ${alarm.alarmType.name} | " +
                     "Objetivo: ${alarm.targetPrice} | " +
                     "Ascendente: ${alarm.isAscending} | " +
                     "ID: ${alarm.id}"
         )
     }
+
 
 
 
@@ -719,14 +742,16 @@ class MainActivity : AppCompatActivity() {
             .fromSymbol(alarm.symbol)
             ?.displayName ?: alarm.symbol
 
+
         val nameText = TextView(this).apply {
 
-            text = marketName
+            text = "$marketName · ${alarm.alarmType.name}"
 
             textSize = 18f
 
             setTypeface(null, Typeface.BOLD)
         }
+
 
         alarmLayout.addView(nameText)
 

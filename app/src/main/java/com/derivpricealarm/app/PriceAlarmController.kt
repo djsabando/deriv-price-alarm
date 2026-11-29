@@ -1,29 +1,82 @@
 
 package com.derivpricealarm.app
 
+
 class PriceAlarmController(
 
-    private val storage: PriceAlarmStorage,
+    private val storage: AlarmStorage,
 
     private val onAlarmTriggered: (PriceAlarm, Double) -> Unit
 
 ) {
 
+
     private val alarms =
         storage.loadAlarms().toMutableList()
 
-    fun addAlarm(alarm: PriceAlarm) {
+    fun addAlarm(alarm: PriceAlarm): Boolean {
 
-        alarms.add(alarm)
+        if (alarms.any { it.id == alarm.id }) {
+            return false
+        }
+
+        alarms.add(alarm.copy())
 
         saveAlarms()
+
+        return true
+    }
+
+    fun updateAlarm(
+        id: String,
+        symbol: String,
+        targetPrice: Double,
+        alarmType: AlarmType
+    ): Boolean {
+
+        if (MarketSymbol.fromSymbol(symbol) == null) {
+            return false
+        }
+
+        if (!targetPrice.isFinite() || targetPrice <= 0) {
+            return false
+        }
+
+        val index = alarms.indexOfFirst {
+            it.id == id
+        }
+
+        if (index == -1) {
+            return false
+        }
+
+        val currentAlarm = alarms[index]
+
+        val updatedAlarm = currentAlarm.copy(
+
+            symbol = symbol,
+
+            targetPrice = targetPrice,
+
+            alarmType = alarmType
+        )
+
+        alarms[index] = updatedAlarm
+
+        saveAlarms()
+
+        return true
     }
 
     fun removeAlarm(id: String) {
 
-        alarms.removeAll { it.id == id }
+        val removed = alarms.removeAll {
+            it.id == id
+        }
 
-        saveAlarms()
+        if (removed) {
+            saveAlarms()
+        }
     }
 
     fun getAllAlarms(): List<PriceAlarm> {
@@ -52,7 +105,6 @@ class PriceAlarmController(
         alarm.isActive = isActive
 
         if (isActive) {
-
             alarm.isTriggered = false
         }
 

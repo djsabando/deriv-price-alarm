@@ -2,23 +2,42 @@
 package com.derivpricealarm.app
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 
-class PriceAlarmStorage(context: Context) {
+
+class PriceAlarmStorage(
+    context: Context,
+    preferencesName: String = "price_alarm_storage"
+) : AlarmStorage {
 
     private val preferences =
         context.applicationContext.getSharedPreferences(
-            "price_alarm_storage",
+            preferencesName,
             Context.MODE_PRIVATE
         )
+
 
     companion object {
 
         private const val KEY_ALARMS = "alarms"
+
+        private const val KEY_BACKUP = "alarms_backup"
+
+        private const val TAG = "PRICE_STORAGE"
     }
 
-    fun saveAlarms(alarms: List<PriceAlarm>) {
+    private var storageWritable = true
+
+    override fun saveAlarms(alarms: List<PriceAlarm>) {
+
+        if (!storageWritable) {
+
+            Log.e(TAG, "Storage write blocked")
+
+            return
+        }
 
         val jsonArray = JSONArray()
 
@@ -32,7 +51,7 @@ class PriceAlarmStorage(context: Context) {
 
                 put("targetPrice", alarm.targetPrice)
 
-                put("isAscending", alarm.isAscending)
+                put("alarmType", alarm.alarmType.name)
 
                 put("isActive", alarm.isActive)
 
@@ -47,7 +66,7 @@ class PriceAlarmStorage(context: Context) {
             .apply()
     }
 
-    fun loadAlarms(): List<PriceAlarm> {
+    override fun loadAlarms(): List<PriceAlarm> {
 
         val jsonString = preferences.getString(
             KEY_ALARMS,
@@ -60,44 +79,155 @@ class PriceAlarmStorage(context: Context) {
 
             val alarms = mutableListOf<PriceAlarm>()
 
+            var migrationRequired = false
+
+            var invalidRecordsFound = false
+
             for (i in 0 until jsonArray.length()) {
 
-                val jsonObject =
-                    jsonArray.getJSONObject(i)
+                try {
 
-                val alarm = PriceAlarm(
+                    val jsonObject =
+                        jsonArray.getJSONObject(i)
 
-                    id = jsonObject.getString("id"),
+                    val symbol =
+                        jsonObject.getString("symbol")
 
-                    symbol = jsonObject.getString("symbol"),
+                    val market = requireNotNull(
+                        MarketSymbol.fromSymbol(symbol)
+                    ) {
+                        "Unsupported market symbol: $symbol"
+                    }
 
-                    targetPrice =
-                        jsonObject.getDouble("targetPrice"),
+                    val alarmType = if (
+                        jsonObject.has("alarmType")
+                    ) {
 
-                    isAscending =
-                        jsonObject.getBoolean("isAscending"),
+                        AlarmType.valueOf(
+                            jsonObject.getString("alarmType")
+                        )
 
-                    isActive =
-                        jsonObject.getBoolean("isActive"),
+                    } else {
 
-                    isTriggered =
-                        jsonObject.getBoolean("isTriggered")
-                )
+                        migrationRequired = true
 
-                alarms.add(alarm)
+                        market.getAlarmType(
+                            jsonObject.getBoolean("isAscending")
+                        )
+                    }
+
+                    val alarm = PriceAlarm(
+
+                        id = jsonObject.getString("id"),
+
+                        symbol = symbol,
+
+                        targetPrice =
+                            jsonObject.getDouble("targetPrice"),
+
+                        alarmType = alarmType,
+
+                        isActive =
+                            jsonObject.getBoolean("isActive"),
+
+                        isTriggered =
+                            jsonObject.getBoolean("isTriggered")
+                    )
+
+                    require(
+                        alarms.none { it.id == alarm.id }
+                    ) {
+                        "Duplicate alarm ID: ${alarm.id}"
+                    }
+
+                    alarms.add(alarm)
+
+                } catch (e: Exception) {
+
+                    invalidRecordsFound = true
+
+                    Log.e(
+                        TAG,
+                        "Invalid alarm record at index $i",
+                        e
+                    )
+                }
+            }
+
+            if (migrationRequired || invalidRecordsFound) {
+
+                if (backupOriginalData(jsonString)) {
+
+                    saveAlarms(alarms)
+
+                    Log.i(
+                        TAG,
+                        "Alarm migration/recovery completed. " +
+                                "Recovered alarms: ${alarms.size}"
+                    )
+
+                } else {
+
+                    storageWritable = false
+
+                    Log.e(
+                        TAG,
+                        "Migration cancelled: backup failed"
+                    )
+                }
             }
 
             alarms
 
         } catch (e: Exception) {
 
-            android.util.Log.e(
-                "PRICE_STORAGE",
-                "Error al recuperar las alarmas",
+            backupOriginalData(jsonString)
+
+            storageWritable = false
+
+            Log.e(
+                TAG,
+                "Error loading alarms. Original data preserved.",
                 e
             )
 
             emptyList()
+        }
+    }
+
+    private fun backupOriginalData(
+        jsonString: String
+    ): Boolean {
+
+        return try {
+
+            if (preferences.contains(KEY_BACKUP)) {
+                return true
+            }
+
+            val saved = preferences.edit()
+                .putString(KEY_BACKUP, jsonString)
+                .commit()
+
+            if (saved) {
+
+                Log.i(
+                    TAG,
+                    "Original alarm data backed up"
+                )
+            }
+
+            saved
+
+        } catch (e: Exception) {
+
+            Log.e(
+                TAG,
+                "Error creating alarm backup",
+                e
+            )
+
+            false
         }
     }
 }

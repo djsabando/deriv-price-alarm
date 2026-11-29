@@ -14,9 +14,34 @@ enum class MarketSymbol(
 
     CRASH_600("CRASH600", "Crash 600");
 
+    fun isAscending(alarmType: AlarmType): Boolean {
+
+        return when (this) {
+
+            BOOM_1000, BOOM_900 ->
+                alarmType == AlarmType.TP
+
+            CRASH_900, CRASH_600 ->
+                alarmType == AlarmType.IN
+        }
+    }
+
+    fun getAlarmType(isAscending: Boolean): AlarmType {
+
+        return if (isAscending == isAscending(AlarmType.IN)) {
+
+            AlarmType.IN
+
+        } else {
+
+            AlarmType.TP
+        }
+    }
+
     companion object {
 
         fun fromSymbol(symbol: String): MarketSymbol? {
+
             return entries.find {
                 it.symbol == symbol
             }
