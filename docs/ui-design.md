@@ -8,7 +8,7 @@
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
 | Default theme | Dark Mode |
-| Status | Approved visual design |
+| Status | Approved visual design — Phase 7 revisions |
 
 ## 1. Design Philosophy
 
@@ -51,8 +51,8 @@ tool, not a trading or technical analysis platform.
 | Connection Text | #94B9A9 | Connection description |
 | Entry Background | #1E3A5F | IN label background |
 | Take Profit Background | #123B32 | TP label background |
-| Active Switch | #059669 | Enabled alarm switches |
-| Inactive Switch | #475569 | Disabled alarm switches |
+| Active Switch | #2563EB | Checked switches |
+| Inactive Switch | #94A3B8 | Unchecked thumb and border |
 | Triggered Background | #351B29 | Triggered alarm indicator |
 | Triggered Icon Background | #502337 | Triggered alarm icon |
 
@@ -76,8 +76,8 @@ tool, not a trading or technical analysis platform.
 | Connection Text | #166534 | Connection description |
 | Entry Background | #DBEAFE | IN label background |
 | Take Profit Background | #DCFCE7 | TP label background |
-| Active Switch | #059669 | Enabled alarm switches |
-| Inactive Switch | #CBD5E1 | Disabled alarm switches |
+| Active Switch | #2563EB | Checked switches |
+| Inactive Switch | #64748B | Unchecked thumb and border |
 | Triggered Background | #FFE4E6 | Triggered alarm indicator |
 | Triggered Icon Background | #FECDD3 | Triggered alarm icon |
 
@@ -88,7 +88,7 @@ the application.
 
 - Blue: primary actions and IN alarm identification.
 - Green: healthy monitoring, TP identification,
-  active alarms and ascending price conditions.
+  active alarm counts and ascending price conditions.
 - Rose: descending price conditions and triggered status.
 - Red: stop alarm actions and destructive operations.
 - Gray: inactive states and secondary information.
@@ -109,7 +109,6 @@ font through Material 3 typography.
 | Application title | 22sp | Bold |
 | Section title | 16sp | SemiBold |
 | Instrument price | 20sp | Bold |
-| Instrument detail price | 32sp | Bold |
 | Triggered price | 28sp | Bold |
 | Card title | 14sp | Medium |
 | Primary button | 16sp | Medium |
@@ -229,19 +228,15 @@ persistent bottom navigation bar.
 
 Secondary destinations:
 
-- Instrument Detail.
 - New Alarm.
 - Edit Alarm.
 - Triggered Alarm.
 - Sound Selection.
-- Monitoring Service Details.
 
 ### 4.1. Navigation Flow
 
 Home
-  -> Instrument Detail
-       -> New Alarm
-       -> Edit Alarm
+  -> Alarms (instrument filter applied)
   -> New Alarm
   -> Edit Alarm
   -> Settings
@@ -252,7 +247,6 @@ Alarms
 
 Settings
   -> Sound Selection
-  -> Monitoring Service Details
   -> Android Battery Settings
 
 Any active screen
@@ -261,8 +255,10 @@ Any active screen
 The triggered alarm presentation shall take priority
 when an audible price alarm is activated.
 
-The bottom navigation bar shall not be displayed on
-the dedicated triggered alarm screen.
+The bottom navigation bar shall be displayed only on Home,
+Alarms and Settings. Secondary forms and sound selection
+provide back navigation. Selecting the Alarms tab or View All
+resets both filters.
 
 ## 5. Home Screen
 
@@ -333,15 +329,16 @@ Each card shall display:
 - Current price.
 - Active alarm count.
 
-Selecting a card shall open its Instrument Detail screen.
+Selecting a card shall open Alarms with that instrument selected.
 
 Unavailable or stale prices shall not be presented
 as current live prices.
 
 ### 5.6. My Alarms Section
 
-The section shall display alarm cards and the
-total active alarm count.
+The section shall display alarm cards and a View All action.
+New alarms appear first; editing and activation changes preserve
+their position.
 
 Each card shall support:
 
@@ -362,14 +359,13 @@ Selecting it shall open the alarm creation form.
 ## 6. Alarm Card Component
 
 The alarm card shall be reusable across Home,
-Alarms and Instrument Detail screens.
+and Alarms screens.
 
 ### 6.1. Card Structure
 
 From left to right:
 
-- Direction icon container.
-- Instrument name or alarm purpose.
+- Instrument name.
 - IN or TP label.
 - Target price and comparison operator.
 - Activation switch.
@@ -391,48 +387,35 @@ TP:
 
 ### 6.3. Direction Indicators
 
-Ascending:
-
-- Up-right arrow.
-- Green accent.
-- Greater-than-or-equal comparison operator.
-
-Descending:
-
-- Down-right arrow.
-- Rose accent.
-- Less-than-or-equal comparison operator.
-
-Direction shall be automatically determined by
-instrument and alarm type.
+Alarm cards shall use the greater-than-or-equal or
+less-than-or-equal comparison operator without direction arrows.
+Direction icons remain in the automatic direction form card.
+Direction is determined by instrument and alarm type.
 
 ### 6.4. Alarm States
 
-Active:
+All switches use the shared `DerivSwitch` component.
 
-- Enabled switch.
-- Green switch track.
+| Property | Checked | Unchecked |
+|---|---|---|
+| Track | Primary blue | Transparent |
+| Thumb | White | Secondary text color |
+| Border | Transparent | Secondary text color |
 
-Inactive:
-
-- Disabled switch.
-- Gray switch track.
-- "Desactivada" status text.
-
-Triggered:
-
-- Disabled switch.
-- Rose status text.
-- "Disparada" label.
+Inactive and triggered alarms remain interactive and can be
+reactivated. Status labels distinguish Activa, Desactivada and
+Disparada; triggered status uses the rose accent. An unchecked
+switch shall not resemble a disabled control.
 
 ### 6.5. Context Menu
 
-The context menu shall contain exactly two actions:
+The vertical ellipsis shall expand an inline action row with a
+divider and exactly two actions (no popup menu):
 
 - Editar.
 - Eliminar.
 
-Edit shall use a pencil icon.
+Edit shall use a pencil icon and blue accent.
 
 Delete shall use a trash icon and a destructive accent.
 
@@ -464,8 +447,8 @@ Available instruments:
 
 Only one instrument may be selected.
 
-When opened from Instrument Detail, the corresponding
-instrument shall be preselected.
+When an initial instrument is supplied by navigation, it shall
+be preselected. Instruments are presented as vertical radio options.
 
 ### 7.3. Alarm Type Selection
 
@@ -582,16 +565,17 @@ A dropdown shall provide:
 
 ### 8.6. Status Filters
 
-Selectable filter chips:
+A status dropdown shall provide:
 
-- Todas.
+- Todos.
 - Activas.
-- Inactivas.
+- Desactivadas.
 - Disparadas.
 
 Instrument and status filters shall work together.
 
-The selected filter shall use the primary blue color.
+A clear action shall reset both filters. New alarms appear first
+without reordering existing alarms on edit or activation changes.
 
 ### 8.7. Empty State
 
@@ -600,73 +584,13 @@ When no alarms match the selected filters, display:
 - Bell-off icon.
 - "No hay alarmas en este filtro".
 
-## 9. Instrument Detail Screen
+## 9. Instrument-Based Navigation
 
-### 9.1. Purpose
-
-Provide an instrument-specific monitoring and
-alarm management view.
-
-### 9.2. Layout
-
-1. Back navigation.
-2. Instrument name and family icon.
-3. Current price card.
-4. Alarm summary counters.
-5. Instrument-specific alarm list.
-6. New Alarm button.
-7. Bottom navigation bar.
-
-### 9.3. Current Price Card
-
-The card shall display:
-
-- "Precio actual".
-- Current instrument price.
-- Individual connection status.
-- Live indicator when price updates are healthy.
-- Supporting connection information.
-
-### 9.4. Summary Counters
-
-Three cards shall display:
-
-- Alarmas.
-- Activas.
-- Inactivas.
-
-Triggered alarms shall remain identifiable through
-their individual status labels.
-
-### 9.5. Alarm List
-
-Only alarms associated with the selected instrument
-shall be displayed.
-
-Alarm cards may display the alarm purpose instead
-of repeating the instrument name.
-
-Available actions:
-
-- Activate.
-- Deactivate.
-- Reactivate.
-- Edit.
-- Delete.
-
-### 9.6. New Alarm Action
-
-The selected instrument shall be automatically
-preselected in the creation form.
-
-### 9.7. Excluded Elements
-
-The Instrument Detail screen shall not contain:
-
-- Price charts.
-- Candlestick charts.
-- Technical indicators.
-- Trading controls.
+The dedicated Instrument Detail screen has been removed.
+Selecting a Home instrument card opens the existing Alarms
+screen with the corresponding instrument filter applied.
+Selecting the Alarms tab or View All resets both filters.
+Price charts, technical indicators and trading controls remain excluded.
 
 ## 10. Settings Screen
 
@@ -678,7 +602,7 @@ Ajustes
 
 Subtitle:
 
-Personaliza tu experiencia
+Configuración de la aplicación
 
 ### 10.2. Appearance Section
 
@@ -699,33 +623,37 @@ according to the selected theme.
 
 Section title:
 
-SONIDO Y ALARMAS
+SONIDOS
 
 Available settings:
 
 - Sonido de alarma IN.
 - Sonido de alarma TP.
-- Volumen de alarma.
-- Probar sonido.
 
 IN and TP sounds shall be independently configurable.
 
 Sound selection shall support the bundled application
 sound and supported device alarm tones.
 
-Sound testing shall not create or trigger a price alarm.
+Playback uses the Android system alarm volume. No dedicated
+volume or sound testing controls are displayed.
+
+Sound selection supports the bundled sound, Android default
+alarm sound and supported custom device sounds. A shared
+selection screen handles IN and TP independently, with explicit
+save confirmation. Actual device sound access and playback
+remain subject to Phase 9 integration.
 
 ### 10.4. Monitoring and Connectivity Section
 
 Section title:
 
-MONITOREO Y CONECTIVIDAD
+MONITOREO
 
 Available settings:
 
-- Estado del servicio.
+- Estado de conexión.
 - Alerta de desconexión.
-- Optimización de batería.
 
 The service status shall display the actual number
 of healthy instruments.
@@ -733,10 +661,18 @@ of healthy instruments.
 The connection warning setting shall provide
 an enable/disable switch.
 
-Battery optimization shall display the actual
-Android battery restriction status.
+Connection descriptions use the secondary text color; status
+colors are reserved for the corresponding icon.
 
-### 10.5. Information Section
+### 10.5. Battery Section
+
+Section title: BATERÍA
+
+The battery optimization row displays the Android optimization
+exemption status using secondary text and a status-colored icon.
+An exemption does not guarantee unrestricted background operation.
+
+### 10.6. Information Section
 
 Section title:
 
@@ -860,11 +796,11 @@ Prices shall follow a consistent numeric format.
 
 Example:
 
-12,845.327
+12845.327
 
 The format shall use:
 
-- Thousands separators.
+- No thousands separators in the current Compose price display.
 - Decimal point.
 - Three decimal places for display.
 - Consistent numeric alignment.
@@ -877,13 +813,13 @@ comparison operator.
 
 Examples:
 
-IN - Boom 1000: <= 12,700.000
+IN - Boom 1000: <= 12700.000
 
-TP - Boom 1000: >= 12,900.000
+TP - Boom 1000: >= 12900.000
 
-IN - Crash 900: >= 6,600.000
+IN - Crash 900: >= 6600.000
 
-TP - Crash 900: <= 6,400.000
+TP - Crash 900: <= 6400.000
 
 ## 13. Reusable Compose Components
 
@@ -891,18 +827,18 @@ The following reusable components are proposed:
 
 | Component | Responsibility |
 |---|---|
-| MarketCard | Instrument price summary |
+| InstrumentCard | Instrument price summary |
 | AlarmCard | Alarm presentation and actions |
 | AlarmTypeBadge | IN and TP identification |
-| DirectionIcon | Ascending or descending condition |
+| MarketIcon | Instrument family identification |
 | ConnectionStatusCard | Global monitoring health |
-| SummaryCounterCard | Numeric summary |
-| AlarmStatusSwitch | Alarm activation control |
-| PrimaryActionButton | Main screen actions |
+| AlarmSummaryCard | Numeric summary |
+| DerivSwitch | Alarm activation control |
+| PrimaryButton | Main screen actions |
 | SettingsItem | Settings row |
 | SettingsSwitchItem | Toggle-based settings |
 | SectionHeader | Consistent section headings |
-| AppBottomNavigation | Primary navigation |
+| AppBottomBar | Primary navigation |
 | TriggeredAlarmCard | Trigger event information |
 | EmptyState | Empty lists and filtered results |
 | ConfirmationDialog | Destructive action confirmation |
@@ -923,17 +859,22 @@ ui/
     Dimensions.kt
 
   components/
-    MarketCard.kt
+    InstrumentCard.kt
     AlarmCard.kt
     AlarmTypeBadge.kt
-    DirectionIcon.kt
+    MarketIcon.kt
     ConnectionStatusCard.kt
-    SummaryCounterCard.kt
-    AlarmStatusSwitch.kt
-    PrimaryActionButton.kt
+    AlarmSummaryCard.kt
+    DerivSwitch.kt
+    PrimaryButton.kt
     SettingsItem.kt
+    SettingsSwitchItem.kt
+    SettingsSection.kt
+    FilterDropdown.kt
+    MarketSelector.kt
+    AlarmTypeSelector.kt
+    AlarmDirectionCard.kt
     SectionHeader.kt
-    AppBottomNavigation.kt
     TriggeredAlarmCard.kt
     EmptyState.kt
     ConfirmationDialog.kt
@@ -941,19 +882,21 @@ ui/
   screens/
     HomeScreen.kt
     AlarmsScreen.kt
-    InstrumentDetailScreen.kt
     AlarmFormScreen.kt
     SettingsScreen.kt
     TriggeredAlarmScreen.kt
     SoundSelectionScreen.kt
-    MonitoringDetailsScreen.kt
 
   navigation/
-    AppNavigation.kt
-    AppDestination.kt
+    AppNavHost.kt
+    AppScaffold.kt
+    AppBottomBar.kt
+    DemoAppState.kt
+    AppRoute.kt
 
-This structure is an implementation proposal and
-may evolve during development.
+This structure reflects known Phase 7 components and planned
+Phase 9 alarm presentation components. DemoAppState is temporary.
+Exact supporting screen filenames may evolve during integration.
 
 ## 15. Responsive Layout and Accessibility
 
@@ -994,6 +937,10 @@ Previews should include:
 
 Preview data shall be fictional and shall not
 connect to the live monitoring service.
+
+Phase 7 screens and navigation were validated with simulated
+state. Live service integration and triggered alarm presentation
+remain pending.
 
 Final visual validation shall be performed using
 the Android emulator and a physical device.

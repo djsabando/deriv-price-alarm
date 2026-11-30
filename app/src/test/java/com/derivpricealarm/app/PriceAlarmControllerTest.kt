@@ -601,4 +601,108 @@ class PriceAlarmControllerTest {
             storage.loadAlarms().single().isActive
         )
     }
+
+    @Test
+    fun newAlarmsAreInsertedFirst() {
+        val storage = FakeAlarmStorage()
+        val controller = PriceAlarmController(storage) { _, _ -> }
+
+        val firstAlarm = PriceAlarm(
+            symbol = "BOOM1000",
+            targetPrice = 12450.0,
+            alarmType = AlarmType.IN
+        )
+
+        val secondAlarm = PriceAlarm(
+            symbol = "CRASH900",
+            targetPrice = 9400.0,
+            alarmType = AlarmType.IN
+        )
+
+        controller.addAlarm(firstAlarm)
+        controller.addAlarm(secondAlarm)
+
+        val alarms = controller.getAllAlarms()
+
+        assertEquals(
+            listOf(secondAlarm.id, firstAlarm.id),
+            alarms.map { it.id }
+        )
+    }
+
+    @Test
+    fun editingAlarmPreservesItsPosition() {
+        val storage = FakeAlarmStorage()
+        val controller = PriceAlarmController(storage) { _, _ -> }
+
+        val firstAlarm = PriceAlarm(
+            symbol = "BOOM1000",
+            targetPrice = 12450.0,
+            alarmType = AlarmType.IN
+        )
+
+        val secondAlarm = PriceAlarm(
+            symbol = "CRASH900",
+            targetPrice = 9400.0,
+            alarmType = AlarmType.IN
+        )
+
+        controller.addAlarm(firstAlarm)
+        controller.addAlarm(secondAlarm)
+
+        val originalOrder = controller
+            .getAllAlarms()
+            .map { it.id }
+
+        controller.updateAlarm(
+            id = firstAlarm.id,
+            symbol = firstAlarm.symbol,
+            targetPrice = 12400.0,
+            alarmType = firstAlarm.alarmType
+        )
+
+        assertEquals(
+            originalOrder,
+            controller.getAllAlarms().map { it.id }
+        )
+    }
+
+    @Test
+    fun changingAlarmStatePreservesItsPosition() {
+        val storage = FakeAlarmStorage()
+        val controller = PriceAlarmController(storage) { _, _ -> }
+
+        val firstAlarm = PriceAlarm(
+            symbol = "BOOM1000",
+            targetPrice = 12450.0,
+            alarmType = AlarmType.IN
+        )
+
+        val secondAlarm = PriceAlarm(
+            symbol = "CRASH900",
+            targetPrice = 9400.0,
+            alarmType = AlarmType.IN
+        )
+
+        controller.addAlarm(firstAlarm)
+        controller.addAlarm(secondAlarm)
+
+        val originalOrder = controller
+            .getAllAlarms()
+            .map { it.id }
+
+        controller.setAlarmActive(firstAlarm.id, false)
+
+        assertEquals(
+            originalOrder,
+            controller.getAllAlarms().map { it.id }
+        )
+
+        controller.setAlarmActive(firstAlarm.id, true)
+
+        assertEquals(
+            originalOrder,
+            controller.getAllAlarms().map { it.id }
+        )
+    }
 }

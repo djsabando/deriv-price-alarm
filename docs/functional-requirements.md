@@ -8,7 +8,7 @@
 | Baseline version | v0.1.0 |
 | Platform | Android |
 | Development branch | develop |
-| Status | Approved functional design |
+| Status | Approved functional design — Phase 7 revisions |
 
 ## 1. Project Overview
 
@@ -100,7 +100,8 @@ Users shall be able to modify an existing alarm's:
 The direction shall be recalculated automatically.
 
 The creation form shall be reused for editing, with the
-existing values preloaded.
+existing values preloaded. Editing shall preserve the alarm
+identifier, activation state, triggered state and list position.
 
 ### FR-007 — Alarm Deletion
 
@@ -136,6 +137,10 @@ Configured alarms and their statuses shall persist across:
 - Service restart.
 - Application relaunch.
 
+New alarms shall appear first in Home and Alarms. Editing,
+activation and deactivation shall preserve their positions.
+The stored list order shall persist across relaunches.
+
 Existing alarms from v0.1.0 shall be migrated without
 unintentionally changing their triggering conditions.
 
@@ -156,24 +161,13 @@ The home screen shall display:
 - New alarm action.
 - Bottom navigation.
 
-### FR-012 — Instrument Detail Screen
+### FR-012 — Instrument-Based Alarm Navigation
 
-Selecting an instrument card shall open its detail screen.
+Selecting an instrument card shall open the Alarm Management
+screen with the corresponding instrument filter applied and
+no status filter applied.
 
-The screen shall display:
-
-- Instrument name.
-- Current price.
-- Individual connection status.
-- Total alarm count.
-- Active alarm count.
-- Inactive alarm count.
-- Instrument-specific alarms.
-- New alarm action.
-
-Creating an alarm from this screen shall preselect
-the corresponding instrument.
-
+A dedicated instrument detail screen is not required.
 Price charts and technical analysis tools are not required.
 
 ### FR-013 — Alarm Management Screen
@@ -200,12 +194,12 @@ Each alarm card shall provide:
 - Instrument name.
 - Alarm type.
 - Target price.
-- Triggering direction.
+- Triggering direction expressed through the comparison operator.
 - Current status.
 - Activation switch.
 - Context menu.
 
-The context menu shall contain:
+The vertical ellipsis shall expand an inline action row containing:
 
 - Edit.
 - Delete.
@@ -218,17 +212,18 @@ The settings screen shall contain the following sections:
 
 - Dark mode switch.
 
-#### Sound and Alarms
+#### Sounds
 
 - IN alarm sound.
 - TP alarm sound.
-- Alarm volume.
-- Sound testing.
 
-#### Monitoring and Connectivity
+#### Monitoring
 
 - Monitoring service status.
 - Connection warning switch.
+
+#### Battery
+
 - Battery optimization status.
 
 #### Information
@@ -245,8 +240,10 @@ destinations:
 - Alarms.
 - Settings.
 
-Instrument details and alarm forms shall be secondary
-navigation destinations.
+Alarm forms, sound selection and triggered alarm presentation
+shall be secondary destinations. Bottom navigation shall be
+visible only on primary destinations. Selecting the Alarms tab
+or View All from Home shall reset instrument and status filters.
 
 ## 5. Sound Management
 
@@ -261,7 +258,9 @@ looking at the device.
 ### FR-017 — Sound Selection
 
 Users shall be able to select supported device sounds
-or the bundled application alarm sound.
+or the bundled application alarm sound. The Android default
+alarm sound shall also be supported. Changes shall require
+explicit confirmation before saving.
 
 ### FR-018 — Continuous Playback
 
@@ -290,13 +289,14 @@ until playback is stopped.
 
 ### FR-021 — Alarm Volume
 
-Users shall be able to access and adjust the device's
-alarm volume.
+Playback shall use the Android system alarm volume. The
+application shall not provide a separate volume control or
+change the system alarm volume automatically.
 
-### FR-022 — Sound Testing
+### FR-022 — Sound Testing (Removed from Scope)
 
-Users shall be able to test configured alarm sounds
-without triggering an actual price alarm.
+A dedicated in-app sound testing control is not required.
+Audio playback shall still be validated during development.
 
 ## 6. Triggered Alarm Screen
 
@@ -397,7 +397,9 @@ the unhealthy condition persists.
 Connection warnings shall not interrupt active price alarms.
 
 Users shall be able to enable or disable audible
-connection warnings from Settings.
+connection warnings from Settings. This preference shall affect
+only audible connection warnings, not monitoring, reconnection
+or price alarm evaluation.
 
 ### FR-033 — Battery Optimization
 
@@ -508,12 +510,16 @@ The following features are excluded from v0.2.0:
 - Historical market data visualization.
 - Automatic IN and TP linking.
 - Alarm duplication.
+- Dedicated instrument detail screen.
+- In-app alarm volume and dedicated sound testing controls.
 
 ## 11. Validation Requirements
 
 The application shall be tested for:
 
 - Alarm creation and editing.
+- Newest-first ordering and position preservation.
+- Instrument navigation and filter reset.
 - Automatic direction calculation.
 - Alarm activation and deactivation.
 - Alarm deletion and persistence.

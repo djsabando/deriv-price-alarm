@@ -1,10 +1,12 @@
 
 package com.derivpricealarm.app.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,17 +20,11 @@ import java.util.Locale
 
 @Composable
 fun AlarmCard(
-
     alarm: PriceAlarm,
-
     onActiveChange: (Boolean) -> Unit,
-
     onEdit: () -> Unit,
-
     onDelete: () -> Unit,
-
     modifier: Modifier = Modifier
-
 ) {
 
     var menuExpanded by remember(alarm.id) {
@@ -52,16 +48,12 @@ fun AlarmCard(
     )
 
     val stateText = when {
-
         alarm.isTriggered -> "Disparada"
-
         alarm.isActive -> "Activa"
-
         else -> "Desactivada"
     }
 
     val stateColor = when {
-
         alarm.isTriggered ->
             DerivTheme.colors.danger
 
@@ -73,175 +65,220 @@ fun AlarmCard(
     }
 
     Card(
-
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(),
 
         colors = CardDefaults.cardColors(
-
             containerColor =
                 MaterialTheme.colorScheme.surface
         )
-
     ) {
 
-        Row(
-
+        Column(
             modifier = Modifier.padding(
                 AppDimensions.SpaceMedium
-            ),
-
-            verticalAlignment =
-                Alignment.CenterVertically,
-
-            horizontalArrangement =
-                Arrangement.spacedBy(
-                    AppDimensions.SpaceSmall
-                )
-
+            )
         ) {
 
-            Icon(
+            // MAIN ALARM CONTENT
 
-                imageVector = if (alarm.isAscending) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
 
-                    Icons.Default.ArrowUpward
+                verticalAlignment =
+                    Alignment.CenterVertically,
 
-                } else {
-
-                    Icons.Default.ArrowDownward
-                },
-
-                contentDescription = null,
-
-                tint = stateColor
-            )
-
-            Column(
-
-                modifier = Modifier.weight(1f),
-
-                verticalArrangement =
+                horizontalArrangement =
                     Arrangement.spacedBy(
-                        AppDimensions.SpaceXSmall
+                        AppDimensions.SpaceSmall
                     )
-
             ) {
 
-                Row(
+                Column(
+                    modifier = Modifier.weight(1f),
 
-                    verticalAlignment =
-                        Alignment.CenterVertically,
-
-                    horizontalArrangement =
+                    verticalArrangement =
                         Arrangement.spacedBy(
                             AppDimensions.SpaceXSmall
                         )
-
                 ) {
 
+                    Row(
+                        verticalAlignment =
+                            Alignment.CenterVertically,
+
+                        horizontalArrangement =
+                            Arrangement.spacedBy(
+                                AppDimensions.SpaceSmall
+                            )
+                    ) {
+
+                        Text(
+                            text = market.displayName,
+
+                            style = MaterialTheme
+                                .typography.titleMedium
+                        )
+
+                        AlarmTypeBadge(
+                            alarmType = alarm.alarmType
+                        )
+                    }
+
                     Text(
+                        text = "$direction $formattedPrice",
 
-                        text = market.displayName,
+                        style = MaterialTheme
+                            .typography.bodyMedium,
 
-                        style =
-                            MaterialTheme.typography.titleMedium
+                        color =
+                            DerivTheme.colors.secondaryText
                     )
 
-                    AlarmTypeBadge(
-                        alarmType = alarm.alarmType
+                    Text(
+                        text = stateText,
+
+                        style = MaterialTheme
+                            .typography.bodySmall,
+
+                        color = stateColor
                     )
                 }
 
-                Text(
-
-                    text = "$direction $formattedPrice",
-
-                    style =
-                        MaterialTheme.typography.bodyMedium
+                DerivSwitch(
+                    checked = alarm.isActive,
+                    onCheckedChange = onActiveChange
                 )
-
-                Text(
-
-                    text = stateText,
-
-                    style =
-                        MaterialTheme.typography.bodySmall,
-
-                    color = stateColor
-                )
-            }
-
-            Switch(
-
-                checked = alarm.isActive,
-
-                onCheckedChange = onActiveChange
-            )
-
-            Box {
 
                 IconButton(
-
                     onClick = {
-                        menuExpanded = true
+                        menuExpanded = !menuExpanded
                     }
-
                 ) {
 
                     Icon(
-
-                        imageVector =
-                            Icons.Default.MoreVert,
+                        imageVector = Icons.Default.MoreVert,
 
                         contentDescription =
-                            "Opciones de alarma"
+                            if (menuExpanded) {
+                                "Ocultar opciones"
+                            } else {
+                                "Mostrar opciones"
+                            },
+
+                        tint = if (menuExpanded) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            DerivTheme.colors.secondaryText
+                        }
                     )
                 }
+            }
 
-                DropdownMenu(
+            // EXPANDABLE ACTIONS
 
-                    expanded = menuExpanded,
+            AnimatedVisibility(
+                visible = menuExpanded
+            ) {
 
-                    onDismissRequest = {
-                        menuExpanded = false
-                    }
+                Column {
 
-                ) {
-
-                    DropdownMenuItem(
-
-                        text = {
-                            Text("Editar")
-                        },
-
-                        onClick = {
-
-                            menuExpanded = false
-
-                            onEdit()
-                        }
+                    Spacer(
+                        modifier = Modifier.height(
+                            AppDimensions.SpaceSmall
+                        )
                     )
 
-                    DropdownMenuItem(
+                    HorizontalDivider(
+                        color = MaterialTheme
+                            .colorScheme.outlineVariant
+                    )
 
-                        text = {
+                    Spacer(
+                        modifier = Modifier.height(
+                            AppDimensions.SpaceSmall
+                        )
+                    )
 
-                            Text(
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
 
-                                text = "Eliminar",
+                        horizontalArrangement =
+                            Arrangement.SpaceEvenly,
 
-                                color =
-                                    DerivTheme.colors.danger
+                        verticalAlignment =
+                            Alignment.CenterVertically
+                    ) {
+
+                        // EDIT ACTION
+
+                        TextButton(
+                            onClick = {
+                                menuExpanded = false
+                                onEdit()
+                            },
+
+                            modifier = Modifier.weight(1f)
+                        ) {
+
+                            Icon(
+                                imageVector =
+                                    Icons.Default.Edit,
+
+                                contentDescription = null,
+
+                                modifier = Modifier.size(
+                                    AppDimensions.IconSmall
+                                )
                             )
-                        },
 
-                        onClick = {
+                            Spacer(
+                                modifier = Modifier.width(
+                                    AppDimensions.SpaceSmall
+                                )
+                            )
 
-                            menuExpanded = false
-
-                            onDelete()
+                            Text("Editar")
                         }
-                    )
+
+                        // DELETE ACTION
+
+                        TextButton(
+                            onClick = {
+                                menuExpanded = false
+                                onDelete()
+                            },
+
+                            modifier = Modifier.weight(1f),
+
+                            colors = ButtonDefaults
+                                .textButtonColors(
+                                    contentColor =
+                                        DerivTheme.colors.danger
+                                )
+                        ) {
+
+                            Icon(
+                                imageVector =
+                                    Icons.Default.DeleteOutline,
+
+                                contentDescription = null,
+
+                                modifier = Modifier.size(
+                                    AppDimensions.IconSmall
+                                )
+                            )
+
+                            Spacer(
+                                modifier = Modifier.width(
+                                    AppDimensions.SpaceSmall
+                                )
+                            )
+
+                            Text("Eliminar")
+                        }
+                    }
                 }
             }
         }

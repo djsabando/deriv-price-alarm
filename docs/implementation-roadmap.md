@@ -10,7 +10,7 @@
 | Stable branch | main |
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
-| Status | Ready for implementation |
+| Status | Phase 7 implementation validated; documentation and Git closure pending |
 
 ## 1. Objective
 
@@ -106,7 +106,7 @@ visual specification and implementation sequence.
 - [x] Approve alarm types and direction rules.
 - [x] Approve alarm creation and editing form.
 - [x] Approve alarm management screen.
-- [x] Approve instrument detail screen.
+- [x] Approve instrument navigation (revised in Phase 7).
 - [x] Approve Settings screen.
 - [x] Approve Dark Mode and Light Mode.
 - [x] Approve independent alarm sounds.
@@ -114,9 +114,9 @@ visual specification and implementation sequence.
 - [x] Approve simultaneous alarm behavior.
 - [x] Create functional requirements document.
 - [x] Create UI design specification.
-- [ ] Finalize implementation roadmap.
-- [ ] Commit documentation.
-- [ ] Push documentation to develop.
+- [x] Finalize implementation roadmap.
+- [x] Commit documentation.
+- [x] Push documentation to develop.
 
 ### Acceptance Criteria
 
@@ -138,20 +138,20 @@ without introducing regressions.
 
 ### Tasks
 
-- [ ] Review existing domain classes.
-- [ ] Create AlarmType enum.
-- [ ] Define automatic direction rules.
-- [ ] Update MarketSymbol.
-- [ ] Update PriceAlarm.
-- [ ] Review alarm status representation.
-- [ ] Update PriceAlarmController.
-- [ ] Implement alarm editing.
-- [ ] Preserve independent alarm behavior.
-- [ ] Update PriceAlarmStorage.
-- [ ] Implement backward-compatible data migration.
-- [ ] Update PriceMonitoringService interfaces.
-- [ ] Preserve existing alarm triggering behavior.
-- [ ] Implement domain unit tests.
+- [x] Review existing domain classes.
+- [x] Create AlarmType enum.
+- [x] Define automatic direction rules.
+- [x] Update MarketSymbol.
+- [x] Update PriceAlarm.
+- [x] Review alarm status representation.
+- [x] Update PriceAlarmController.
+- [x] Implement alarm editing.
+- [x] Preserve independent alarm behavior.
+- [x] Update PriceAlarmStorage.
+- [x] Implement backward-compatible data migration.
+- [x] Update PriceMonitoringService interfaces.
+- [x] Preserve existing alarm triggering behavior.
+- [x] Implement domain unit tests.
 
 ### Proposed Domain Files
 
@@ -196,17 +196,17 @@ Implement persistent application preferences.
 
 ### Tasks
 
-- [ ] Define application settings model.
-- [ ] Implement settings persistence.
-- [ ] Define default preferences.
-- [ ] Implement theme preference.
-- [ ] Implement IN sound preference.
-- [ ] Implement TP sound preference.
-- [ ] Implement connection warning preference.
-- [ ] Implement observable settings state.
-- [ ] Validate preference persistence.
-- [ ] Integrate connection warning preference
-      with the monitoring service.
+- [x] Define application settings model.
+- [x] Implement settings persistence.
+- [x] Define default preferences.
+- [x] Implement theme preference.
+- [x] Implement IN sound preference.
+- [x] Implement TP sound preference.
+- [x] Implement connection warning preference.
+- [x] Implement observable settings state.
+- [x] Validate preference persistence.
+- [ ] Integrate connection warning preference with the monitoring
+      service (deferred to Phase 8).
 
 ### Proposed Default Preferences
 
@@ -242,18 +242,18 @@ Create the centralized visual foundation for all screens.
 
 ### Tasks
 
-- [ ] Create UI package structure.
-- [ ] Define Dark Mode color palette.
-- [ ] Define Light Mode color palette.
-- [ ] Define semantic colors.
-- [ ] Configure Material 3 themes.
-- [ ] Define typography.
-- [ ] Define spacing and dimensions.
-- [ ] Configure component shapes.
-- [ ] Integrate system bar appearance.
-- [ ] Implement theme switching.
-- [ ] Create theme previews.
-- [ ] Validate text contrast and accessibility.
+- [x] Create UI package structure.
+- [x] Define Dark Mode color palette.
+- [x] Define Light Mode color palette.
+- [x] Define semantic colors.
+- [x] Configure Material 3 themes.
+- [x] Define typography.
+- [x] Define spacing and dimensions.
+- [x] Configure component shapes.
+- [x] Integrate system bar appearance.
+- [x] Implement theme switching.
+- [x] Create theme previews.
+- [x] Validate text contrast and accessibility.
 
 ### Proposed Files
 
@@ -285,23 +285,23 @@ by the approved screens.
 
 ### Tasks
 
-- [ ] MarketCard.
-- [ ] AlarmTypeBadge.
-- [ ] DirectionIcon.
-- [ ] AlarmStatusSwitch.
-- [ ] AlarmCard.
-- [ ] ConnectionStatusCard.
-- [ ] SummaryCounterCard.
-- [ ] PrimaryActionButton.
-- [ ] SectionHeader.
-- [ ] SettingsItem.
-- [ ] SettingsSwitchItem.
-- [ ] AppBottomNavigation.
-- [ ] TriggeredAlarmCard.
-- [ ] EmptyState.
-- [ ] ConfirmationDialog.
-- [ ] Dark Mode component previews.
-- [ ] Light Mode component previews.
+- [x] InstrumentCard.
+- [x] AlarmTypeBadge.
+- [x] MarketIcon.
+- [x] DerivSwitch (finalized in Phase 7).
+- [x] AlarmCard.
+- [x] ConnectionStatusCard.
+- [x] AlarmSummaryCard (implemented in Phase 7).
+- [x] PrimaryButton.
+- [x] SectionHeader.
+- [x] SettingsItem (implemented in Phase 7).
+- [x] SettingsSwitchItem (implemented in Phase 7).
+- [x] AppBottomBar (implemented in Phase 6).
+- [ ] TriggeredAlarmCard (deferred to Phase 9).
+- [x] EmptyState.
+- [x] Deletion confirmation using Material 3 AlertDialog (Phase 7).
+- [x] Dark Mode component previews.
+- [x] Light Mode component previews.
 
 ### Acceptance Criteria
 
@@ -331,26 +331,24 @@ Implement the application navigation structure.
 
 ### Secondary Destinations
 
-- Instrument Detail.
 - New Alarm.
 - Edit Alarm.
 - Triggered Alarm.
 - Sound Selection.
-- Monitoring Details.
 
 ### Tasks
 
-- [ ] Review navigation dependencies.
-- [ ] Configure navigation framework.
-- [ ] Define application destinations.
-- [ ] Implement navigation host.
-- [ ] Implement bottom navigation.
-- [ ] Implement secondary navigation.
-- [ ] Implement back navigation.
-- [ ] Support instrument identifiers.
-- [ ] Support alarm identifiers.
-- [ ] Preserve navigation state.
-- [ ] Define triggered alarm presentation flow.
+- [x] Review navigation dependencies.
+- [x] Configure navigation framework.
+- [x] Define application destinations.
+- [x] Implement navigation host.
+- [x] Implement bottom navigation.
+- [x] Implement secondary navigation.
+- [x] Implement back navigation.
+- [x] Support instrument identifiers.
+- [x] Support alarm identifiers.
+- [x] Preserve navigation state.
+- [x] Define triggered alarm presentation flow (runtime integration in Phase 9).
 
 ### Acceptance Criteria
 
@@ -374,100 +372,105 @@ using reusable Compose components.
 
 ### 11.1. Home Screen
 
-- [ ] Application header.
-- [ ] Settings shortcut.
-- [ ] Global monitoring status.
-- [ ] Four instrument cards.
-- [ ] Two-column instrument grid.
-- [ ] Active alarm counters.
-- [ ] My Alarms section.
-- [ ] New alarm action.
-- [ ] Bottom navigation.
-- [ ] Empty alarm state.
-- [ ] Dark and Light Mode previews.
+- [x] Application header.
+- [x] Settings shortcut.
+- [x] Global monitoring status.
+- [x] Four instrument cards.
+- [x] Two-column instrument grid.
+- [x] Active alarm counters.
+- [x] My Alarms section.
+- [x] New alarm action.
+- [x] Bottom navigation.
+- [x] Empty alarm state.
+- [x] Dark and Light Mode previews.
 
 ### 11.2. Alarm Form Screen
 
-- [ ] Instrument selection.
-- [ ] IN and TP selection cards.
-- [ ] Target price input.
-- [ ] Automatic direction presentation.
-- [ ] Trigger condition description.
-- [ ] Input validation.
-- [ ] Immediate-trigger warning.
-- [ ] Creation mode.
-- [ ] Editing mode.
-- [ ] Existing alarm value loading.
-- [ ] Instrument preselection.
+- [x] Instrument selection.
+- [x] IN and TP selection cards.
+- [x] Target price input.
+- [x] Automatic direction presentation.
+- [x] Trigger condition description.
+- [x] Input validation.
+- [x] Immediate-trigger warning.
+- [x] Creation mode.
+- [x] Editing mode.
+- [x] Existing alarm value loading.
+- [x] Instrument preselection.
 
 ### 11.3. Alarm Management Screen
 
-- [ ] Total alarm counter.
-- [ ] Active alarm counter.
-- [ ] Triggered alarm counter.
-- [ ] Instrument filter.
-- [ ] Status filters.
-- [ ] Combined filtering.
-- [ ] Alarm list.
-- [ ] Activation switches.
-- [ ] Edit action.
-- [ ] Delete action.
-- [ ] Deletion confirmation.
-- [ ] New alarm actions.
-- [ ] Empty filtered state.
+- [x] Total alarm counter.
+- [x] Active alarm counter.
+- [x] Triggered alarm counter.
+- [x] Instrument filter.
+- [x] Status filters.
+- [x] Combined filtering.
+- [x] Alarm list.
+- [x] Activation switches.
+- [x] Edit action.
+- [x] Delete action.
+- [x] Deletion confirmation.
+- [x] New alarm actions.
+- [x] Empty filtered state.
 
-### 11.4. Instrument Detail Screen
+### 11.4. Instrument-Based Navigation
 
-- [ ] Instrument header.
-- [ ] Current price card.
-- [ ] Individual monitoring status.
-- [ ] Alarm counters.
-- [ ] Instrument-specific alarm list.
-- [ ] Alarm management actions.
-- [ ] Preselected instrument creation flow.
-- [ ] Back navigation.
+- [x] Open Alarms from instrument cards with instrument preselected.
+- [x] Reset filters from the Alarms tab and View All action.
+- [x] Remove the dedicated Instrument Detail screen from scope.
 
 Price charts shall not be implemented.
 
 ### 11.5. Settings Screen
 
-- [ ] Appearance section.
-- [ ] Dark Mode switch.
-- [ ] IN sound configuration.
-- [ ] TP sound configuration.
-- [ ] Alarm volume configuration.
-- [ ] Sound testing.
-- [ ] Monitoring service status.
-- [ ] Connection warning switch.
-- [ ] Battery optimization status.
-- [ ] Application information.
-- [ ] Installed version display.
+- [x] Appearance section.
+- [x] Dark Mode switch.
+- [x] IN sound configuration.
+- [x] TP sound configuration.
+- [x] Monitoring service status.
+- [x] Connection warning switch.
+- [x] Battery optimization status.
+- [x] Application information.
+- [x] Installed version display.
 
 ### 11.6. Triggered Alarm Screen
 
-- [ ] Large alarm indicator.
-- [ ] Triggered alarm heading.
-- [ ] Instrument identification.
-- [ ] IN and TP identification.
-- [ ] Target price.
-- [ ] Detected price.
-- [ ] Trigger timestamp.
-- [ ] Multiple triggered alarm cards.
-- [ ] Global stop sound button.
-- [ ] Silenced state feedback.
-- [ ] Monitoring status indicator.
+Deferred to Phase 9, together with structured trigger records,
+actual timestamps, global stop action, silenced feedback and
+locked-screen presentation.
 
-### 11.7. Supporting Screens
+### 11.7. Supporting Screens and Integration
 
-- [ ] Sound selection interface.
-- [ ] Monitoring service details interface.
+- [x] Sound selection interface using simulated state.
+- [x] Shared demonstration state and navigation integration.
+- [x] Reusable DerivSwitch component.
+- [x] Newest-first alarm ordering and position preservation.
+- [x] Manual interface validation.
+- [x] Automated regression testing.
 
-The detailed layouts of these supporting screens
-shall be defined before implementation.
+### 11.8. Validation and Closure
+
+| Test category | Passed |
+|---|---:|
+| Domain unit tests | 48 |
+| Instrumented storage and settings tests | 34 |
+| Total | 82 |
+
+Results are based on the developer's reported validation.
+The Compose interface uses DemoAppState through the debug
+NavigationPreviewActivity. Live service integration is pending.
+
+- [x] Screen implementation and regression validation.
+- [ ] Update and review the three specification documents.
+- [ ] Commit and push Phase 7 to develop.
+- [ ] Verify clean working tree.
+
+Phase 7 is ready for closure after these Git and documentation steps.
 
 ### Acceptance Criteria
 
-- All approved screens are implemented.
+- All Phase 7 screens are implemented with simulated state.
 - Screens match the approved visual references.
 - Both themes are supported.
 - User interactions are represented correctly.
@@ -501,7 +504,8 @@ monitoring service and domain logic.
 - [ ] Connect alarm deletion.
 - [ ] Connect alarm activation.
 - [ ] Connect alarm reactivation.
-- [ ] Connect user preferences.
+- [ ] Connect user preferences and apply the connection warning
+      preference to the service without interrupting monitoring.
 - [ ] Connect global stop sound action.
 - [ ] Preserve state during activity recreation.
 - [ ] Prevent unnecessary recomposition.
@@ -560,9 +564,9 @@ and triggered alarm experience.
 - [ ] Implement supported device sound selection.
 - [ ] Validate persisted sound access.
 - [ ] Preserve audio fallback behavior.
-- [ ] Implement sound testing.
-- [ ] Implement alarm volume access.
+- [ ] Verify playback uses the Android system alarm volume.
 - [ ] Preserve continuous playback.
+- [ ] Implement triggered alarm screen and cards.
 - [ ] Implement structured triggered alarm records.
 - [ ] Record actual trigger timestamps.
 - [ ] Implement simultaneous alarm sessions.
@@ -610,6 +614,7 @@ Validate the complete application before release.
 
 ### 14.1. Domain Testing
 
+- [ ] Newest-first ordering and position preservation.
 - [ ] All eight automatic direction combinations.
 - [ ] Exact target price conditions.
 - [ ] Ascending threshold crossing.
@@ -627,7 +632,7 @@ Validate the complete application before release.
 
 - [ ] Home screen.
 - [ ] Alarm management screen.
-- [ ] Instrument detail screen.
+- [ ] Instrument-card navigation and filter reset.
 - [ ] New alarm form.
 - [ ] Edit alarm form.
 - [ ] Settings screen.
@@ -669,8 +674,7 @@ Validate the complete application before release.
 - [ ] First-triggered sound priority.
 - [ ] Global stop action.
 - [ ] Notification stop action.
-- [ ] Sound testing.
-- [ ] Alarm volume handling.
+- [ ] System alarm volume handling.
 - [ ] Zero alarm volume behavior.
 - [ ] Do Not Disturb behavior.
 - [ ] Audio playback failure handling.
@@ -870,7 +874,7 @@ Version v0.2.0 shall include:
 - Automatic alarm direction.
 - Alarm editing.
 - Centralized alarm management.
-- Instrument detail screens.
+- Instrument-based alarm filtering.
 - Persistent application preferences.
 - Independent alarm sounds.
 - Improved triggered alarm presentation.
@@ -885,6 +889,8 @@ The following remain outside the release scope:
 - Price charts.
 - Automatic IN and TP linking.
 - Alarm duplication.
+- Dedicated instrument detail screen.
+- In-app alarm volume and dedicated sound testing controls.
 - Mandatory application store publication.
 
 ## 20. Roadmap Maintenance

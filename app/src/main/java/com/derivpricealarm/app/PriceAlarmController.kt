@@ -20,7 +20,7 @@ class PriceAlarmController(
             return false
         }
 
-        alarms.add(alarm.copy())
+        alarms.add(0, alarm.copy())
 
         saveAlarms()
 
