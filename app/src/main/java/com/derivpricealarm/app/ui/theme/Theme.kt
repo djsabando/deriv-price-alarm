@@ -1,4 +1,3 @@
-
 package com.derivpricealarm.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme

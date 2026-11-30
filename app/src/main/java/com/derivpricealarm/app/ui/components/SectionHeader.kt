@@ -1,0 +1,52 @@
+
+package com.derivpricealarm.app.ui.components
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+
+@Composable
+fun SectionHeader(
+
+    title: String,
+
+    modifier: Modifier = Modifier,
+
+    actionText: String? = null,
+
+    onAction: (() -> Unit)? = null
+
+) {
+
+    Row(
+
+        modifier = modifier.fillMaxWidth(),
+
+        verticalAlignment = Alignment.CenterVertically,
+
+        horizontalArrangement = Arrangement.SpaceBetween
+
+    ) {
+
+        Text(
+
+            text = title,
+
+            style = MaterialTheme.typography.titleLarge,
+
+            color = MaterialTheme.colorScheme.onBackground,
+
+            modifier = Modifier.weight(1f)
+        )
+
+        if (actionText != null && onAction != null) {
+
+            TextButton(onClick = onAction) {
+
+                Text(actionText)
+            }
+        }
+    }
+}

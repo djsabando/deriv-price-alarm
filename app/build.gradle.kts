@@ -56,6 +56,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     implementation(libs.androidx.datastore.preferences)
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
 
     // Compose BOM
     implementation(platform(libs.androidx.compose.bom))
