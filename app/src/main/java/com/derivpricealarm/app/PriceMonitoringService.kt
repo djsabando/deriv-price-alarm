@@ -19,6 +19,16 @@ import android.os.SystemClock
 import android.media.AudioManager
 import android.media.ToneGenerator
 
+import com.derivpricealarm.app.settings.AppSettings
+import com.derivpricealarm.app.settings.SettingsRepository
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
+
 
 class PriceMonitoringService : Service() {
 
@@ -46,30 +56,29 @@ class PriceMonitoringService : Service() {
     private var lastMonitoringNotificationText: String? = null
 
     // ADVERTENCIA DE CONECTIVIDAD
-
     private val connectionWarningTimeout = 120_000L
-
     private val connectionWarningInterval = 120_000L
-
     private var unhealthySince: Long? = null
-
     private var lastConnectionWarningAt: Long? = null
-
     private var connectionWarningTone: ToneGenerator? = null
-
     private val connectionWarningHandler =
         Handler(Looper.getMainLooper())
 
     // WATCHDOG
     private val watchdogHandler = Handler(Looper.getMainLooper())
-
     private val watchdogInterval = 5_000L
-
     private val tickTimeout = 30_000L
-
     private val lastTickTimes = mutableMapOf<String, Long>()
-
     private var connectedAt = 0L
+
+    private lateinit var settingsRepository: SettingsRepository
+
+    private var currentSettings = AppSettings()
+
+    private val settingsScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate
+    )
+
 
     private val watchdogTask = object : Runnable {
 
@@ -116,7 +125,6 @@ class PriceMonitoringService : Service() {
             )
         }
     }
-
 
     inner class LocalBinder : Binder() {
 
@@ -276,6 +284,12 @@ class PriceMonitoringService : Service() {
 
 
     private fun checkConnectionHealth() {
+
+
+        if (!currentSettings.connectionWarningEnabled) {
+
+            return
+        }
 
         if (!monitoringStarted) return
 
@@ -523,6 +537,8 @@ class PriceMonitoringService : Service() {
 
         super.onCreate()
 
+        settingsRepository = SettingsRepository(this)
+
         Log.d(TAG, "Servicio creado")
 
         createNotificationChannel()
@@ -532,6 +548,8 @@ class PriceMonitoringService : Service() {
         initializeAlarmController()
 
         initializeWebSocket()
+
+        observeSettings()
     }
 
 
@@ -620,6 +638,8 @@ class PriceMonitoringService : Service() {
         unhealthySince = null
 
         lastConnectionWarningAt = null
+
+        settingsScope.cancel()
 
         super.onDestroy()
     }
@@ -1030,6 +1050,33 @@ class PriceMonitoringService : Service() {
             }
         )
     }
+
+
+    private fun observeSettings() {
+
+        settingsScope.launch {
+
+            settingsRepository.settings.collect { settings ->
+
+                currentSettings = settings
+
+                if (!settings.connectionWarningEnabled) {
+
+                    stopConnectionWarning()
+
+                    unhealthySince = null
+
+                    lastConnectionWarningAt = null
+                }
+
+                Log.d(
+                    "APP_SETTINGS",
+                    "Settings updated: $settings"
+                )
+            }
+        }
+    }
+
 
 
     fun getCurrentPrices(): Map<String, Double> {

@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(libs.androidx.datastore.preferences)
 
     // Compose BOM
     implementation(platform(libs.androidx.compose.bom))
