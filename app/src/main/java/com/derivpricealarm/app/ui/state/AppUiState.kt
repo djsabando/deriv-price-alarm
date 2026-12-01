@@ -1,6 +1,8 @@
+
 package com.derivpricealarm.app.ui.state
 
 import com.derivpricealarm.app.PriceAlarm
+import com.derivpricealarm.app.TriggeredAlarm
 import com.derivpricealarm.app.settings.AppSettings
 
 data class AppUiState(
@@ -21,7 +23,11 @@ data class AppUiState(
 
     val isAlarmSoundPlaying: Boolean = false,
 
-    val soundingAlarms: List<String> = emptyList(),
+    val isAlarmSessionActive: Boolean = false,
+
+    val hasAlarmAudioFailed: Boolean = false,
+
+    val triggeredAlarms: List<TriggeredAlarm> = emptyList(),
 
     val isLoading: Boolean = true
 

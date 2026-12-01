@@ -1,23 +1,44 @@
 
 package com.derivpricealarm.app.ui.screens
 
+import android.media.RingtoneManager
+import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.derivpricealarm.app.AlarmType
 import com.derivpricealarm.app.settings.AlarmSoundPreference
-import com.derivpricealarm.app.ui.components.*
+import com.derivpricealarm.app.ui.components.AlarmTypeBadge
+import com.derivpricealarm.app.ui.components.PrimaryButton
+import com.derivpricealarm.app.ui.components.SettingsDivider
+import com.derivpricealarm.app.ui.components.SettingsSection
+import com.derivpricealarm.app.ui.components.SoundOptionItem
 import com.derivpricealarm.app.ui.theme.AppDimensions
 import com.derivpricealarm.app.ui.theme.DerivTheme
 
@@ -36,7 +57,7 @@ fun SoundSettingsScreen(
     // INITIAL SELECTION
 
     val initialOption = when (currentPreference) {
-        AlarmSoundPreference.Bundled -> "bundled"
+        AlarmSoundPreference.Bundled -> "system"
         AlarmSoundPreference.SystemDefault -> "system"
         is AlarmSoundPreference.Custom -> "custom"
     }
@@ -70,14 +91,21 @@ fun SoundSettingsScreen(
         selectedOption != "custom" ||
                 !customUri.isNullOrBlank()
 
-    val displayedCustomName = if (
-        customUri ==
-        (currentPreference as?
-                AlarmSoundPreference.Custom)?.uri
-    ) {
-        customSoundName ?: "Sonido seleccionado"
-    } else {
-        "Sonido seleccionado"
+    val context = LocalContext.current
+
+    val displayedCustomName = remember(customUri, customSoundName) {
+        val uri = customUri
+
+        if (uri.isNullOrBlank()) {
+            "Seleccionar un sonido del dispositivo"
+        } else {
+            runCatching {
+                RingtoneManager.getRingtone(
+                    context,
+                    Uri.parse(uri)
+                )?.getTitle(context)
+            }.getOrNull() ?: "Sonido seleccionado"
+        }
     }
 
     // SCREEN
@@ -175,6 +203,7 @@ fun SoundSettingsScreen(
                 }
             }
 
+
             // SOUND OPTIONS
 
             SettingsSection(
@@ -183,18 +212,6 @@ fun SoundSettingsScreen(
                 Column(
                     modifier = Modifier.selectableGroup()
                 ) {
-                    SoundOptionItem(
-                        title = "Sonido de la aplicación",
-                        description =
-                            "Sonido incluido en Deriv Price Alarm",
-                        selected = selectedOption == "bundled",
-                        onClick = {
-                            selectedOption = "bundled"
-                        }
-                    )
-
-                    SettingsDivider()
-
                     SoundOptionItem(
                         title = "Alarma del sistema",
                         description =
@@ -209,38 +226,21 @@ fun SoundSettingsScreen(
 
                     SoundOptionItem(
                         title = "Sonido personalizado",
-                        description =
-                            "Seleccionar un sonido del dispositivo",
+                        description = displayedCustomName,
                         selected = selectedOption == "custom",
-                        onClick = {
-                            selectedOption = "custom"
-                        }
-                    )
-                }
-
-                if (selectedOption == "custom") {
-                    SettingsDivider()
-
-                    SettingsItem(
-                        title = "Seleccionar sonido",
-                        subtitle = if (
-                            customUri.isNullOrBlank()
-                        ) {
-                            "Explorar sonidos del dispositivo"
-                        } else {
-                            displayedCustomName
-                        },
-                        icon = Icons.Default.MusicNote,
                         onClick = {
                             onSelectCustomSound(customUri) { uri ->
                                 if (!uri.isNullOrBlank()) {
                                     customUri = uri
+                                    selectedOption = "custom"
                                 }
                             }
                         }
                     )
                 }
             }
+
+
 
             // SYSTEM VOLUME INFORMATION
 
@@ -275,9 +275,6 @@ fun SoundSettingsScreen(
             enabled = isValidSelection,
             onClick = {
                 val preference = when (selectedOption) {
-                    "bundled" ->
-                        AlarmSoundPreference.Bundled
-
                     "system" ->
                         AlarmSoundPreference.SystemDefault
 

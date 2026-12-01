@@ -1,4 +1,3 @@
-
 package com.derivpricealarm.app.settings
 
 data class AppSettings(
@@ -6,7 +5,7 @@ data class AppSettings(
     val darkModeEnabled: Boolean = true,
 
     val inAlarmSound: AlarmSoundPreference =
-        AlarmSoundPreference.Bundled,
+        AlarmSoundPreference.SystemDefault,
 
     val tpAlarmSound: AlarmSoundPreference =
         AlarmSoundPreference.SystemDefault,

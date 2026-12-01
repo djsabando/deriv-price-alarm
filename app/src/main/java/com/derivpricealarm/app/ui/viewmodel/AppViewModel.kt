@@ -1,26 +1,25 @@
 package com.derivpricealarm.app.ui.viewmodel
 
 
+import android.app.Application
+import android.content.Context
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.PowerManager
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.derivpricealarm.app.AlarmType
+import com.derivpricealarm.app.MarketSymbol
+import com.derivpricealarm.app.PriceAlarm
 import com.derivpricealarm.app.PriceMonitoringService
+import com.derivpricealarm.app.settings.AlarmSoundPreference
+import com.derivpricealarm.app.settings.SettingsRepository
 import com.derivpricealarm.app.ui.state.AppUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import com.derivpricealarm.app.AlarmType
-import com.derivpricealarm.app.MarketSymbol
-import com.derivpricealarm.app.PriceAlarm
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import com.derivpricealarm.app.settings.SettingsRepository
-import com.derivpricealarm.app.settings.AlarmSoundPreference
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.collect
-import android.content.Context
-import android.os.PowerManager
-import android.media.RingtoneManager
-import android.net.Uri
 
 class AppViewModel(
     application: Application
@@ -97,6 +96,7 @@ class AppViewModel(
         }
     }
 
+
     private fun refreshServiceState() {
 
         val service = monitoringService ?: return
@@ -109,12 +109,16 @@ class AppViewModel(
                 connectedCount = service.getHealthyInstrumentCount(),
                 connectionStatus = service.getConnectionStatus(),
                 isAlarmSoundPlaying = service.isSoundPlaying(),
-                soundingAlarms = service.getSoundingAlarms().toList(),
+                triggeredAlarms = service.getTriggeredAlarms(),
                 isServiceBound = true,
-                isLoading = false
+                isLoading = false,
+                isAlarmSessionActive = service.isSessionActive(),
+                hasAlarmAudioFailed = service.hasAudioFailed()
             )
         }
     }
+
+
 
     fun detachService() {
 
@@ -133,11 +137,16 @@ class AppViewModel(
                 prices = emptyMap(),
                 connectedCount = 0,
                 connectionStatus = "Servicio desconectado",
+                isAlarmSoundPlaying = false,
+                triggeredAlarms = emptyList(),
                 isServiceBound = false,
-                isLoading = true
+                isLoading = true,
+                isAlarmSessionActive = false,
+                hasAlarmAudioFailed = false
             )
         }
     }
+
 
     fun addAlarm(
         market: MarketSymbol,
@@ -250,7 +259,7 @@ class AppViewModel(
         return when (preference) {
 
             AlarmSoundPreference.Bundled ->
-                "Sonido de la aplicación"
+                "Alarma del sistema"
 
             AlarmSoundPreference.SystemDefault ->
                 "Alarma del sistema"

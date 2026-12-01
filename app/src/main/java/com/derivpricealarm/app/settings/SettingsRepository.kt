@@ -6,14 +6,14 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.derivpricealarm.app.AlarmType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 class SettingsRepository(
@@ -154,7 +154,7 @@ class SettingsRepository(
         return when (sound) {
 
             AlarmSoundPreference.Bundled ->
-                "bundled"
+                "system_default"
 
             AlarmSoundPreference.SystemDefault ->
                 "system_default"
@@ -178,7 +178,7 @@ class SettingsRepository(
         return when {
 
             value == "bundled" ->
-                AlarmSoundPreference.Bundled
+                AlarmSoundPreference.SystemDefault
 
             value == "system_default" ->
                 AlarmSoundPreference.SystemDefault

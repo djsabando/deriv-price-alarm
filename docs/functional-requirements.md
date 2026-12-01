@@ -8,7 +8,7 @@
 | Baseline version | v0.1.0 |
 | Platform | Android |
 | Development branch | develop |
-| Status | Approved functional design — Phase 8 integration update |
+| Status | Phase 9 functional implementation validated; Git closure pending |
 
 ## 1. Project Overview
 
@@ -257,10 +257,7 @@ looking at the device.
 
 ### FR-017 — Sound Selection
 
-Users shall be able to select supported device sounds
-or the bundled application alarm sound. The Android default
-alarm sound shall also be supported. Changes shall require
-explicit confirmation before saving.
+Users shall independently select the Android default alarm sound or a supported custom device alarm tone for IN and TP. Changes require explicit saving. The bundled sound is retained as an internal fallback, not a separate selectable option. Playback shall attempt alternative sound sources if the preferred source fails. If all sources fail, the active session and its visual controls remain available and an audio failure is displayed.
 
 ### FR-018 — Continuous Playback
 
@@ -285,7 +282,7 @@ If another alarm triggers while a price alarm is sounding:
 - The global stop action shall remain available.
 
 The sound of the first triggered alarm shall take priority
-until playback is stopped.
+until playback is stopped. The session remains active even if audio fails. Stopping clears the active session, preserves the persisted triggered status of alarms, and returns directly to the previous screen without a confirmation screen.
 
 ### FR-021 — Alarm Volume
 
@@ -330,6 +327,8 @@ the device is locked is to:
 
 Implementation is subject to Android permissions,
 full-screen intent restrictions, and device capabilities.
+
+No additional in-app full-screen permission settings or prompts are required. The service checks system eligibility before requesting full-screen presentation. Automatic presentation cannot be guaranteed if Android denies access.
 
 A notification-based stop action shall remain available
 as a fallback, subject to system notification permissions.
@@ -380,11 +379,7 @@ A stale price stream shall initiate controlled reconnection.
 
 ### FR-031 — Monitoring Notification
 
-A persistent foreground service notification shall
-communicate the current monitoring status.
-
-The notification shall provide a stop sound action
-when a price alarm is sounding.
+A persistent foreground service notification communicates monitoring health. A separate high-priority alarm notification presents active session information, opens the alarm presentation and provides a global stop action. Stopping the session removes the alarm notification without removing the monitoring notification. Alarm notification audio is managed by the application playback engine rather than duplicated by the notification channel.
 
 ### FR-032 — Connection Warning
 
@@ -574,3 +569,9 @@ not yet applied to the service; this integration is deferred to Phase 9.
 
 The 82 automated tests passed in Phase 7; their Phase 8 rerun,
 post-cleanup build verification and Git closure remain unconfirmed.
+
+## 14. Phase 9 Implementation Status
+
+Phase 9 supersedes the interim limitations described in Section 13. Independent sound preferences are consumed by the service, with fallback playback and explicit failure handling. Connection warnings are applied after 120 seconds of unhealthy monitoring and repeat at 120-second intervals, without interrupting price alarms. Structured trigger records, simultaneous sessions, separate notifications and coordinated foreground/locked-screen presentation are implemented.
+
+The developer reported successful regression checks (84 expected automated tests: 48 unit, 17 storage and 19 settings), emulator and Pixel 8a lock-screen validation, and post-cleanup installation. Raw test reports were not supplied. Full-screen eligibility remains system-controlled. Extended endurance, reboot URI access and systematic Do Not Disturb testing remain Phase 10 work. Git closure is pending.

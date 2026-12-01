@@ -12,15 +12,15 @@ import android.os.IBinder
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
-import androidx.lifecycle.ViewModelProvider
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.material3.AlertDialog as ComposeAlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.ViewModelProvider
 import com.derivpricealarm.app.ui.navigation.LiveAppScaffold
+import com.derivpricealarm.app.ui.screens.TriggeredAlarmScreen
 import com.derivpricealarm.app.ui.theme.DerivPriceAlarmTheme
 import com.derivpricealarm.app.ui.viewmodel.AppViewModel
 
@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
             AppViewModel::class.java
         ]
 
+
         setContent {
 
             val appState by
@@ -78,37 +79,43 @@ class MainActivity : AppCompatActivity() {
 
                 if (
                     appState.isServiceBound &&
-                    appState.isAlarmSoundPlaying
+                    appState.isAlarmSessionActive &&
+                    !AlarmScreenCoordinator.isAlarmActivityVisible
                 ) {
 
-                    ComposeAlertDialog(
+                    Dialog(
                         onDismissRequest = {},
 
-                        title = {
-                            Text("Alarma disparada")
-                        },
+                        properties = DialogProperties(
+                            dismissOnBackPress = false,
+                            dismissOnClickOutside = false,
+                            usePlatformDefaultWidth = false
+                        )
+                    ) {
 
-                        text = {
-                            Text(
-                                appState.soundingAlarms
-                                    .joinToString("\n\n")
-                            )
-                        },
+                        TriggeredAlarmScreen(
 
-                        confirmButton = {
+                            triggeredAlarms =
+                                appState.triggeredAlarms,
 
-                            TextButton(
-                                onClick = {
-                                    viewModel.stopAlarmSound()
-                                }
-                            ) {
-                                Text("Detener alarma")
+                            isAlarmSoundPlaying =
+                                appState.isAlarmSoundPlaying,
+
+                            hasAlarmAudioFailed =
+                                appState.hasAlarmAudioFailed,
+
+                            connectedCount =
+                                appState.connectedCount,
+
+                            onStopAlarm = {
+                                viewModel.stopAlarmSound()
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
+
 
         requestNotificationPermission()
 
@@ -219,7 +226,16 @@ class MainActivity : AppCompatActivity() {
 
         super.onResume()
 
+        AlarmScreenCoordinator.isMainActivityResumed = true
+
         viewModel.refreshBatteryOptimizationStatus()
+    }
+
+    override fun onPause() {
+
+        AlarmScreenCoordinator.isMainActivityResumed = false
+
+        super.onPause()
     }
 
     override fun onDestroy() {

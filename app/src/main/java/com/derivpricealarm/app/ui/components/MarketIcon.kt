@@ -1,13 +1,13 @@
 
 package com.derivpricealarm.app.ui.components
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.Dp
 import com.derivpricealarm.app.MarketSymbol
 import com.derivpricealarm.app.ui.theme.AppDimensions

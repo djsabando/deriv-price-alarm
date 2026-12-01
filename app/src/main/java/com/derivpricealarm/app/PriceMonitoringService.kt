@@ -1,33 +1,31 @@
 
 package com.derivpricealarm.app
 
-import android.app.Service
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service
 import android.content.Intent
-import android.os.IBinder
-import android.os.Build
-import android.util.Log
-import android.os.Binder
-import org.json.JSONObject
-import android.os.PowerManager
-import android.os.Handler
-import android.os.Looper
-import android.os.SystemClock
 import android.media.AudioManager
 import android.media.ToneGenerator
-
+import android.os.Binder
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
 import com.derivpricealarm.app.settings.AppSettings
 import com.derivpricealarm.app.settings.SettingsRepository
-
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.collect
+import org.json.JSONObject
 
 
 class PriceMonitoringService : Service() {
@@ -36,7 +34,13 @@ class PriceMonitoringService : Service() {
     private lateinit var alarmController: PriceAlarmController
     private lateinit var alarmManager: AlarmManager
     private var isAlarmSoundPlaying = false
-    private val soundingAlarms = mutableListOf<String>()
+
+    private var hasAlarmAudioFailed = false
+
+    private val soundingAlarms = mutableListOf<TriggeredAlarm>()
+
+    private val isAlarmSessionActive: Boolean
+        get() = soundingAlarms.isNotEmpty()
     var onAlarmSoundChanged: (() -> Unit)? = null
     var onAlarmsChanged: (() -> Unit)? = null
     var onPriceReceived: ((String, Double) -> Unit)? = null
@@ -70,10 +74,12 @@ class PriceMonitoringService : Service() {
     private val tickTimeout = 30_000L
     private val lastTickTimes = mutableMapOf<String, Long>()
     private var connectedAt = 0L
-
     private lateinit var settingsRepository: SettingsRepository
-
     private var currentSettings = AppSettings()
+
+    private var settingsLoaded = false
+
+    private var monitoringRequested = false
 
     private val settingsScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Main.immediate
@@ -230,7 +236,7 @@ class PriceMonitoringService : Service() {
 
     private fun playConnectionWarning() {
 
-        if (isAlarmSoundPlaying) return
+        if (isAlarmSessionActive) return
 
         stopConnectionWarning()
 
@@ -334,7 +340,7 @@ class PriceMonitoringService : Service() {
             return
         }
 
-        if (isAlarmSoundPlaying) return
+        if (isAlarmSessionActive) return
 
         val lastWarning = lastConnectionWarningAt
 
@@ -528,6 +534,10 @@ class PriceMonitoringService : Service() {
 
         private const val NOTIFICATION_ID = 1001
 
+        private const val ALARM_CHANNEL_ID = "price_alarm_channel"
+
+        private const val ALARM_NOTIFICATION_ID = 1002
+
         private const val TAG = "PRICE_SERVICE"
     }
 
@@ -552,7 +562,23 @@ class PriceMonitoringService : Service() {
         observeSettings()
     }
 
+    private fun startMonitoringIfReady() {
 
+        if (!settingsLoaded ||
+            !monitoringRequested ||
+            monitoringStarted
+        ) return
+
+        monitoringStarted = true
+
+        derivClient.connect()
+
+        startWatchdog()
+
+        startWakeLockRenewal()
+
+        Log.d(TAG, "Monitoreo iniciado con preferencias cargadas")
+    }
 
 
     override fun onStartCommand(
@@ -575,16 +601,9 @@ class PriceMonitoringService : Service() {
             stopAlarmSound()
         }
 
-        if (!monitoringStarted) {
+        monitoringRequested = true
 
-            monitoringStarted = true
-
-            derivClient.connect()
-
-            startWatchdog()
-
-            startWakeLockRenewal()
-        }
+        startMonitoringIfReady()
 
         return START_STICKY
     }
@@ -623,6 +642,8 @@ class PriceMonitoringService : Service() {
 
         isAlarmSoundPlaying = false
 
+        hasAlarmAudioFailed = false
+
         soundingAlarms.clear()
 
         monitoringStarted = false
@@ -641,8 +662,13 @@ class PriceMonitoringService : Service() {
 
         settingsScope.cancel()
 
+        getSystemService(
+            NotificationManager::class.java
+        ).cancel(ALARM_NOTIFICATION_ID)
+
         super.onDestroy()
     }
+
 
 
 
@@ -650,27 +676,55 @@ class PriceMonitoringService : Service() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
-            val channel = NotificationChannel(
-
+            val monitoringChannel = NotificationChannel(
                 CHANNEL_ID,
-
                 "Monitoreo de precios",
-
                 NotificationManager.IMPORTANCE_LOW
-            )
+            ).apply {
 
-            channel.description =
-                "Servicio de monitoreo de precios de Deriv"
+                description =
+                    "Servicio de monitoreo de precios de Deriv"
+
+                setSound(null, null)
+
+                enableVibration(false)
+
+                setShowBadge(false)
+            }
+
+            val alarmChannel = NotificationChannel(
+                ALARM_CHANNEL_ID,
+                "Alarmas de precios",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+
+                description =
+                    "Alarmas activadas al alcanzar un precio objetivo"
+
+                setSound(null, null)
+
+                enableVibration(false)
+
+                setShowBadge(false)
+
+                lockscreenVisibility =
+                    Notification.VISIBILITY_PUBLIC
+            }
 
             val notificationManager =
                 getSystemService(
                     NotificationManager::class.java
                 )
 
-            notificationManager
-                .createNotificationChannel(channel)
+            notificationManager.createNotificationChannels(
+                listOf(
+                    monitoringChannel,
+                    alarmChannel
+                )
+            )
         }
     }
+
 
     fun getHealthyInstrumentCount(): Int {
 
@@ -720,24 +774,131 @@ class PriceMonitoringService : Service() {
         }
     }
 
-    private fun createNotification(): Notification {
+
+    private fun createOpenAppPendingIntent(): PendingIntent {
 
         val openAppIntent = Intent(
             this,
             MainActivity::class.java
-        )
+        ).apply {
 
-        val pendingIntent = PendingIntent.getActivity(
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
 
+        return PendingIntent.getActivity(
             this,
-
             0,
-
             openAppIntent,
-
             PendingIntent.FLAG_UPDATE_CURRENT or
                     PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+
+    private fun createAlarmActivityPendingIntent(): PendingIntent {
+
+        val intent = Intent(
+            this,
+            AlarmActivity::class.java
+        ).apply {
+
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+
+        return PendingIntent.getActivity(
+            this,
+            2,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+
+    private fun canUseFullScreenIntent(): Boolean {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+
+            val notificationManager =
+                getSystemService(
+                    NotificationManager::class.java
+                )
+
+            return notificationManager.canUseFullScreenIntent()
+        }
+
+        return true
+    }
+
+
+    private fun shouldLaunchFullScreenAlarm(): Boolean {
+
+        val keyguardManager =
+            getSystemService(KeyguardManager::class.java)
+
+        val powerManager =
+            getSystemService(PowerManager::class.java)
+
+        return !AlarmScreenCoordinator.isAlarmActivityVisible &&
+                (
+                        !AlarmScreenCoordinator.isMainActivityResumed ||
+                                keyguardManager.isKeyguardLocked ||
+                                !powerManager.isInteractive
+                        )
+    }
+
+
+
+    private fun createNotification(): Notification {
+
+        val notificationTitle =
+            if (connectionStatus.startsWith("Sin conexión")) {
+
+                "Deriv Price Alarm — Sin conexión"
+
+            } else {
+
+                "Deriv Price Alarm"
+            }
+
+        return Notification.Builder(this, CHANNEL_ID)
+
+            .setSmallIcon(
+                android.R.drawable.ic_lock_idle_alarm
+            )
+
+            .setContentTitle(notificationTitle)
+
+            .setContentText(
+                getMonitoringNotificationText()
+            )
+
+            .setContentIntent(
+                createOpenAppPendingIntent()
+            )
+
+            .setCategory(
+                Notification.CATEGORY_SERVICE
+            )
+
+            .setOngoing(true)
+
+            .setOnlyAlertOnce(true)
+
+            .setShowWhen(false)
+
+            .build()
+    }
+
+
+    private fun createAlarmNotification(
+        launchFullScreen: Boolean = false
+    ): Notification {
+
+        val alarmCount = soundingAlarms.size
 
         val stopAlarmIntent = Intent(
             this,
@@ -749,95 +910,138 @@ class PriceMonitoringService : Service() {
 
         val stopAlarmPendingIntent =
             PendingIntent.getService(
-
                 this,
-
                 1,
-
                 stopAlarmIntent,
-
                 PendingIntent.FLAG_UPDATE_CURRENT or
                         PendingIntent.FLAG_IMMUTABLE
             )
 
-        val builder =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val notificationTitle = if (alarmCount == 1) {
 
-                Notification.Builder(this, CHANNEL_ID)
-
-            } else {
-
-                Notification.Builder(this)
-            }
-
-        builder
-            .setSmallIcon(
-                android.R.drawable.ic_lock_idle_alarm
-            )
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-
-        if (isAlarmSoundPlaying) {
-
-            builder
-                .setContentTitle("¡ALARMA ACTIVADA!")
-                .setContentText(
-                    "Alarmas disparadas: ${soundingAlarms.size}"
-                )
-                .addAction(
-                    Notification.Action.Builder(
-                        android.R.drawable.ic_media_pause,
-                        "DETENER SONIDO",
-                        stopAlarmPendingIntent
-                    ).build()
-                )
+            "¡Alarma activada!"
 
         } else {
 
-            val notificationTitle =
-                if (connectionStatus.startsWith("Sin conexión")) {
+            "¡$alarmCount alarmas activadas!"
+        }
 
-                    "Deriv Price Alarm — Sin conexión"
+        val notificationText = when {
 
-                } else {
+            hasAlarmAudioFailed ->
+                "Error de audio · Alarmas disparadas: $alarmCount"
 
-                    "Deriv Price Alarm"
-                }
+            alarmCount == 1 -> {
 
-            builder
-                .setContentTitle(notificationTitle)
-                .setContentText(
-                    getMonitoringNotificationText()
+                val alarm = soundingAlarms.first()
+
+                "${alarm.market.displayName} · ${alarm.alarmType.name}"
+            }
+
+            else ->
+                "Alarmas disparadas: $alarmCount"
+        }
+
+        val inboxStyle = Notification.InboxStyle()
+
+        soundingAlarms.take(5).forEach { alarm ->
+
+            val direction =
+                if (alarm.isAscending) "≥" else "≤"
+
+            inboxStyle.addLine(
+
+                "${alarm.market.displayName} · " +
+                        "${alarm.alarmType.name} · " +
+                        "$direction ${formatPrice(alarm.targetPrice)}"
+            )
+        }
+
+        if (alarmCount > 5) {
+
+            inboxStyle.setSummaryText(
+                "+${alarmCount - 5} alarmas adicionales"
+            )
+        }
+
+        val builder = Notification.Builder(this, ALARM_CHANNEL_ID)
+
+            .setSmallIcon(
+                android.R.drawable.ic_lock_idle_alarm
+            )
+
+            .setContentTitle(notificationTitle)
+
+            .setContentText(notificationText)
+
+            .setContentIntent(
+                createAlarmActivityPendingIntent()
+            )
+
+            .setCategory(
+                Notification.CATEGORY_ALARM
+            )
+
+            .setVisibility(
+                Notification.VISIBILITY_PUBLIC
+            )
+
+            .setStyle(inboxStyle)
+
+            .setOngoing(true)
+
+            .setOnlyAlertOnce(true)
+
+            .setAutoCancel(false)
+
+            .addAction(
+                Notification.Action.Builder(
+                    android.R.drawable.ic_media_pause,
+                    "DETENER ALARMA",
+                    stopAlarmPendingIntent
+                ).build()
+            )
+
+
+        if (launchFullScreen) {
+
+            if (canUseFullScreenIntent()) {
+
+                builder.setFullScreenIntent(
+                    createAlarmActivityPendingIntent(),
+                    true
                 )
+
+                Log.d(
+                    "ALARM_FULLSCREEN",
+                    "FullScreenIntent configurado"
+                )
+
+            } else {
+
+                Log.w(
+                    "ALARM_FULLSCREEN",
+                    "Permiso de pantalla completa no disponible"
+                )
+            }
         }
 
         return builder.build()
+
     }
+
+
+
 
     private fun refreshMonitoringNotification() {
 
         if (!monitoringStarted) return
-
-        if (isAlarmSoundPlaying) return
 
         val newText = getMonitoringNotificationText()
 
         if (newText == lastMonitoringNotificationText) {
             return
         }
-
-        lastMonitoringNotificationText = newText
-
-        updateServiceNotification()
-
-        Log.d(
-            "PRICE_NOTIFICATION",
-            newText
-        )
-    }
-
-    private fun updateServiceNotification() {
 
         val notificationManager =
             getSystemService(
@@ -849,55 +1053,130 @@ class PriceMonitoringService : Service() {
             createNotification()
         )
 
-        lastMonitoringNotificationText =
-            if (isAlarmSoundPlaying) {
+        lastMonitoringNotificationText = newText
 
-                null
-
-            } else {
-
-                getMonitoringNotificationText()
-            }
+        Log.d(
+            "PRICE_NOTIFICATION",
+            newText
+        )
     }
+
+
+
+
+    private fun updateServiceNotification(
+        launchFullScreen: Boolean = false
+    ) {
+
+        val notificationManager =
+            getSystemService(
+                NotificationManager::class.java
+            )
+
+        if (isAlarmSessionActive) {
+
+            notificationManager.notify(
+                ALARM_NOTIFICATION_ID,
+                createAlarmNotification(launchFullScreen)
+            )
+
+            Log.d(
+                "ALARM_NOTIFICATION",
+                "Notificación actualizada. " +
+                        "Alarmas: ${soundingAlarms.size}"
+            )
+
+        } else {
+
+            notificationManager.cancel(
+                ALARM_NOTIFICATION_ID
+            )
+
+            Log.d(
+                "ALARM_NOTIFICATION",
+                "Notificación de alarma eliminada"
+            )
+        }
+
+        refreshMonitoringNotification()
+    }
+
+
+
+
 
     private fun startAlarmSound(
         alarm: PriceAlarm,
         detectedPrice: Double
     ) {
 
-        val marketName =
-            MarketSymbol.fromSymbol(alarm.symbol)
-                ?.displayName ?: alarm.symbol
+        val market = MarketSymbol.fromSymbol(alarm.symbol)
 
-        val direction =
-            if (alarm.isAscending) "≥" else "≤"
+        if (market == null) {
 
+            Log.e(
+                "ALARM_SOUND",
+                "Instrumento desconocido: ${alarm.symbol}"
+            )
 
-        val alarmDescription =
-            "$marketName · ${alarm.alarmType.name}\n" +
-                    "Objetivo: $direction " +
-                    "${formatPrice(alarm.targetPrice)}\n" +
-                    "Detectado: ${formatPrice(detectedPrice)}"
+            return
+        }
 
+        val isNewSession = !isAlarmSessionActive
 
-        soundingAlarms.add(alarmDescription)
+        val triggeredAlarm = TriggeredAlarm(
+            alarmId = alarm.id,
+            market = market,
+            alarmType = alarm.alarmType,
+            targetPrice = alarm.targetPrice,
+            detectedPrice = detectedPrice,
+            triggeredAt = System.currentTimeMillis()
+        )
+
+        soundingAlarms.add(triggeredAlarm)
 
         stopConnectionWarning()
 
-        if (!isAlarmSoundPlaying) {
+        if (isNewSession) {
 
-            isAlarmSoundPlaying = true
+            isAlarmSoundPlaying = false
+            hasAlarmAudioFailed = false
 
-            alarmManager.startAlarm { success ->
+            Log.d("ALARM_SESSION", "Nueva sesión iniciada")
 
-                if (!success) {
+            updateServiceNotification(
+                launchFullScreen = shouldLaunchFullScreenAlarm()
+            )
 
-                    isAlarmSoundPlaying = false
+            val soundPreference = when (alarm.alarmType) {
 
-                    Log.e(
-                        "ALARM_SOUND",
-                        "No se pudo iniciar el sonido"
-                    )
+                AlarmType.IN -> currentSettings.inAlarmSound
+
+                AlarmType.TP -> currentSettings.tpAlarmSound
+            }
+
+            alarmManager.startAlarm(soundPreference) { success ->
+
+                if (isAlarmSessionActive) {
+
+                    isAlarmSoundPlaying = success
+
+                    hasAlarmAudioFailed = !success
+
+                    if (success) {
+
+                        Log.d(
+                            "ALARM_SESSION",
+                            "Reproducción iniciada"
+                        )
+
+                    } else {
+
+                        Log.e(
+                            "ALARM_SESSION",
+                            "Fallo total de audio. Sesión conservada"
+                        )
+                    }
 
                     updateServiceNotification()
 
@@ -906,15 +1185,23 @@ class PriceMonitoringService : Service() {
             }
         }
 
-        updateServiceNotification()
+        if (!isNewSession) {
+            updateServiceNotification()
+        }
 
         onAlarmSoundChanged?.invoke()
 
         Log.d(
-            "ALARM_SOUND",
-            "Alarma sonora activada: ${alarm.symbol}"
+            "ALARM_SESSION",
+            "Alarma registrada: ${alarm.symbol} | " +
+                    "Tipo: ${alarm.alarmType.name} | " +
+                    "Objetivo: ${alarm.targetPrice} | " +
+                    "Detectado: $detectedPrice | " +
+                    "Total: ${soundingAlarms.size}"
         )
     }
+
+
 
     private fun formatPrice(price: Double): String {
 
@@ -926,30 +1213,44 @@ class PriceMonitoringService : Service() {
     }
 
 
+
     fun stopAlarmSound() {
 
-        alarmManager.stopAlarm()
+        soundingAlarms.clear()
 
         isAlarmSoundPlaying = false
 
-        soundingAlarms.clear()
+        hasAlarmAudioFailed = false
+
+        alarmManager.stopAlarm()
 
         updateServiceNotification()
 
         onAlarmSoundChanged?.invoke()
 
         Log.d(
-            "ALARM_SOUND",
-            "Sonido de alarma detenido"
+            "ALARM_SESSION",
+            "Sesión de alarma finalizada"
         )
     }
+
 
     fun isSoundPlaying(): Boolean {
 
         return isAlarmSoundPlaying
     }
 
-    fun getSoundingAlarms(): List<String> {
+    fun isSessionActive(): Boolean {
+
+        return isAlarmSessionActive
+    }
+
+    fun hasAudioFailed(): Boolean {
+
+        return hasAlarmAudioFailed
+    }
+
+    fun getTriggeredAlarms(): List<TriggeredAlarm> {
 
         return soundingAlarms.toList()
     }
@@ -1051,7 +1352,6 @@ class PriceMonitoringService : Service() {
         )
     }
 
-
     private fun observeSettings() {
 
         settingsScope.launch {
@@ -1073,11 +1373,13 @@ class PriceMonitoringService : Service() {
                     "APP_SETTINGS",
                     "Settings updated: $settings"
                 )
+
+                settingsLoaded = true
+
+                startMonitoringIfReady()
             }
         }
     }
-
-
 
     fun getCurrentPrices(): Map<String, Double> {
 

@@ -8,7 +8,7 @@
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
 | Default theme | Dark Mode |
-| Status | Approved visual design — Phase 8 integration update |
+| Status | Phase 9 visual implementation validated; Git closure pending |
 
 ## 1. Design Philosophy
 
@@ -632,19 +632,7 @@ Available settings:
 
 IN and TP sounds shall be independently configurable.
 
-Sound selection shall support the bundled application
-sound and supported device alarm tones.
-
-Playback uses the Android system alarm volume. No dedicated
-volume or sound testing controls are displayed.
-
-Sound selection supports the bundled sound, Android default
-alarm sound and supported custom device sounds. A shared
-selection screen handles IN and TP independently, with explicit
-save confirmation. Actual device sound access and playback
-remain subject to Phase 9 integration. The native Android alarm
-tone picker and preference saving were integrated in Phase 8;
-persisted URI access after reboot still requires validation.
+Sound selection offers the Android default alarm sound and a custom device alarm tone through the native picker. IN and TP use the same selection screen with independent saved preferences. The bundled audio remains an internal fallback. Playback uses the Android alarm volume; no dedicated volume or sound testing controls are displayed. Custom URI access after reboot remains a validation item.
 
 ### 10.4. Monitoring and Connectivity Section
 
@@ -665,8 +653,7 @@ an enable/disable switch.
 
 Connection descriptions use the secondary text color; status
 colors are reserved for the corresponding icon.
-The warning switch persists its value; applying it to audible
-service warnings is deferred to Phase 9.
+The warning switch persists its value and controls audible service warnings without affecting monitoring or reconnection.
 
 ### 10.5. Battery Section
 
@@ -756,17 +743,16 @@ Sounds shall not overlap.
 
 A prominent full-width red button shall display:
 
-Detener sonido
+Detener alarma
 
 The button shall:
 
 - Stop current price alarm playback.
 - Silence the active alarm session.
-- Preserve triggered alarm records.
+- Preserve persisted triggered alarm status.
 - Preserve background monitoring.
 
-The screen shall provide clear visual feedback
-after the alarm has been silenced.
+The presentation closes directly after stopping, restoring the previous screen or lock screen. No separate confirmation screen is displayed.
 
 ### 11.7. Monitoring Status
 
@@ -794,13 +780,11 @@ and full-screen presentation restrictions.
 Notification-based controls shall remain available
 as a fallback.
 
-### 11.9. Interim Phase 8 Presentation
+### 11.9. Phase 9 Runtime Presentation
 
-Until the final screen is implemented, MainActivity presents a
-non-dismissible Material 3 dialog while price alarm audio is active.
-It displays the current sounding alarm descriptions and a single
-"Detener alarma" action. This is an interim implementation, not a
-replacement for the approved triggered alarm screen.
+MainActivity displays a non-dismissible dialog containing TriggeredAlarmScreen when the application is active. AlarmActivity provides the same screen for notification and eligible full-screen launches, including over the lock screen. AlarmScreenCoordinator coordinates both presentations. The alarm list scrolls while the global stop button remains accessible. The header displays the session count and audio state (preparing, playing or failed); a warning is displayed if audio fails. Monitoring health remains visible. Stopping closes the active presentation without unlocking the device or stopping monitoring.
+
+Full-screen access is checked by the service; no additional in-app permission settings are provided. Notification controls remain the fallback. Emulator and Pixel 8a checks were reported successful, not a guarantee for every device.
 
 ## 12. Price Presentation
 
@@ -912,10 +896,9 @@ ui/
   viewmodel/
     AppViewModel.kt
 
-This structure reflects Phase 8 integration and planned Phase 9
-components. Supporting component filenames remain illustrative.
+This structure reflects Phase 8 integration and Phase 9 components. Supporting component filenames remain illustrative.
 The temporary demonstration activity and state were removed during
-cleanup; final post-cleanup build verification remains pending.
+cleanup; post-cleanup installation was reported successful.
 MainActivity hosts the Compose theme and AppScaffold. AppNavHost
 receives live state and delegates operations to AppViewModel.
 
@@ -997,3 +980,9 @@ and older-device compatibility checks remain pending.
 The Settings version label is currently a provisional v0.2.0
 label, not a verified installed-version value. It must be aligned
 with build metadata before release.
+
+## 19. Phase 9 Visual Identity and Implementation Notes
+
+The launcher name remains Deriv Price Alarm. The final minimalist icon uses a flat dark background (#0B111C), blue clock outline (#60A5FA) and green market trend (#34D399). Adaptive foreground and background XML resources and a monochrome variant are retained. The foreground uses a 0.62 scale within the 108-unit viewport. Legacy launcher WebP resources were removed during cleanup; the developer reported successful installation.
+
+TriggeredAlarmCard and TriggeredAlarmScreen are now live components. The provisional navigation destination and PlaceholderScreen were removed. Separate monitoring and alarm notifications coexist; the latter exposes the global stop action. The provisional Settings version label remains a release preparation item.

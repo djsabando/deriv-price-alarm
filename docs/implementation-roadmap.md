@@ -10,7 +10,7 @@
 | Stable branch | main |
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
-| Status | Phase 8 functional integration validated; regression and Git closure pending |
+| Status | Phase 9 implementation and regression validated; documentation and Git closure pending |
 
 ## 1. Objective
 
@@ -584,31 +584,39 @@ and triggered alarm experience.
 
 ### Tasks
 
-- [ ] Review existing AlarmManager implementation.
-- [ ] Implement independent IN and TP sounds.
-- [ ] Select distinct default alarm sounds.
-- [x] Implement bundled sound selection UI (Phase 8).
-- [x] Implement supported device sound selection UI (Phase 8).
-- [ ] Apply saved sound preferences to service playback.
-- [ ] Apply the connection warning preference to audible warnings
-      without affecting monitoring or reconnection.
-- [ ] Validate persisted sound access.
-- [ ] Preserve audio fallback behavior.
-- [ ] Verify playback uses the Android system alarm volume.
-- [ ] Preserve continuous playback.
-- [ ] Implement triggered alarm screen and cards.
-- [ ] Implement structured triggered alarm records.
-- [ ] Record actual trigger timestamps.
-- [ ] Implement simultaneous alarm sessions.
-- [ ] Preserve first-triggered sound priority.
-- [ ] Prevent overlapping sounds.
-- [ ] Integrate triggered alarm screen.
-- [ ] Integrate notification stop action.
-- [ ] Evaluate full-screen intent availability.
-- [ ] Implement supported locked-screen presentation.
-- [ ] Implement notification fallback.
-- [ ] Validate Do Not Disturb behavior.
-- [ ] Validate audio playback failure handling.
+- [x] Review AlarmManager and apply independent IN/TP sound preferences.
+- [x] Support system default and custom device alarm tones with explicit saving.
+- [x] Retain bundled and system fallback sources; validate audio failure handling.
+- [x] Apply connection warning preference and 120-second warning intervals.
+- [x] Use Android alarm volume and continuous playback.
+- [x] Implement structured trigger records and actual timestamps.
+- [x] Implement TriggeredAlarmCard and TriggeredAlarmScreen.
+- [x] Implement simultaneous sessions, first-trigger sound priority and global stop.
+- [x] Separate monitoring and alarm notifications and integrate stop action.
+- [x] Check full-screen eligibility and implement AlarmActivity and notification fallback.
+- [x] Coordinate MainActivity and AlarmActivity to avoid duplicate presentations.
+- [x] Validate lock-screen behavior in emulator and Pixel 8a (developer reported).
+- [x] Update minimalist adaptive and monochrome launcher icon.
+- [x] Remove obsolete alarm descriptions, placeholder navigation and legacy icon resources.
+- [x] Complete regression and post-cleanup installation (developer reported).
+- [ ] Commit documentation and implementation to develop; push and verify clean tree.
+
+Scope decisions: both alarm types initially use the system default tone; distinct tones are user-configurable. Bundled audio is fallback-only. No stop confirmation screen or additional full-screen permission settings are required. Persisted custom URI access after reboot and systematic Do Not Disturb testing are deferred to Phase 10.
+
+### Validation and Closure
+
+| Test group | Expected count | Status |
+|---|---:|---|
+| Unit tests | 48 | Developer reported regression successful |
+| Storage instrumentation | 17 | Developer reported regression successful |
+| Settings instrumentation | 19 | Developer reported regression successful |
+| Total | 84 | Raw reports not supplied |
+| Activity coordination | 10 | 10/10 confirmed |
+| Emulator lock-screen checks | 15 | 15/15 confirmed |
+| Pixel 8a lock-screen behavior | — | Developer reported successful |
+| Initial cleanup checks | 10 | 10/10 confirmed |
+
+Phase 9 implementation is functionally complete; Git closure remains pending. Extended stability is not established.
 
 ### Simultaneous Alarm Rules
 
@@ -640,7 +648,7 @@ Validate the complete application before release.
 
 ### Dependencies
 
-- Phase 9 completed.
+- Phase 9 Git closure completed.
 
 ### 14.1. Domain Testing
 
@@ -722,6 +730,8 @@ Validate the complete application before release.
 - [ ] Battery optimization handling.
 - [ ] Locked-screen alarm presentation.
 - [ ] Notification fallback.
+
+Custom sound URI access after reboot, systematic Do Not Disturb behavior, activity recreation and sound picker recovery remain explicit follow-up checks.
 
 ### 14.6. Extended Stability Testing
 

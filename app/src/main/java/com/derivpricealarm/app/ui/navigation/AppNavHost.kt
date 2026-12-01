@@ -2,19 +2,6 @@
 
 package com.derivpricealarm.app.ui.navigation
 
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.navigation.NavHostController
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import com.derivpricealarm.app.AlarmType
-import com.derivpricealarm.app.MarketSymbol
-import com.derivpricealarm.app.ui.screens.*
-import com.derivpricealarm.app.ui.state.AppUiState
-import com.derivpricealarm.app.ui.viewmodel.AppViewModel
 import android.app.Activity
 import android.content.Intent
 import android.media.RingtoneManager
@@ -22,7 +9,31 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.derivpricealarm.app.AlarmType
+import com.derivpricealarm.app.MarketSymbol
+import com.derivpricealarm.app.ui.screens.AlarmFormScreen
+import com.derivpricealarm.app.ui.screens.AlarmsScreen
+import com.derivpricealarm.app.ui.screens.HomeScreen
+import com.derivpricealarm.app.ui.screens.SettingsScreen
+import com.derivpricealarm.app.ui.screens.SoundSettingsScreen
+import com.derivpricealarm.app.ui.state.AppUiState
+import com.derivpricealarm.app.ui.viewmodel.AppViewModel
 
 @Composable
 fun LiveAppNavHost(
@@ -395,23 +406,6 @@ fun LiveAppNavHost(
             }
         }
 
-        // TRIGGERED ALARM - RESERVED FOR PHASE 9
-
-        composable(AppRoute.TriggeredAlarm.route) {
-            PlaceholderScreen(
-                title = "Alarma disparada",
-                description =
-                    "Esta pantalla se implementará en la fase 9.",
-                actions = listOf(
-                    NavigationAction(
-                        label = "Regresar",
-                        onClick = {
-                            navController.popBackStack()
-                        }
-                    )
-                )
-            )
-        }
     }
 
     // SIMULATED ANDROID ACTION

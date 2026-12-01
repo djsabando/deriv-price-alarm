@@ -124,13 +124,17 @@ class SettingsRepositoryTest {
 
         runBlocking {
 
+            val sound = AlarmSoundPreference.Custom(
+                "content://test/in"
+            )
+
             repository.setAlarmSound(
                 AlarmType.IN,
-                AlarmSoundPreference.SystemDefault
+                sound
             )
 
             assertEquals(
-                AlarmSoundPreference.SystemDefault,
+                sound,
                 repository.settings.first().inAlarmSound
             )
         }
@@ -141,13 +145,17 @@ class SettingsRepositoryTest {
 
         runBlocking {
 
+            val sound = AlarmSoundPreference.Custom(
+                "content://test/tp"
+            )
+
             repository.setAlarmSound(
                 AlarmType.TP,
-                AlarmSoundPreference.Bundled
+                sound
             )
 
             assertEquals(
-                AlarmSoundPreference.Bundled,
+                sound,
                 repository.settings.first().tpAlarmSound
             )
         }
@@ -378,6 +386,60 @@ class SettingsRepositoryTest {
         }
     }
 
+    @Test
+    fun legacyBundledSoundMigratesToSystemDefault() {
+
+        runBlocking {
+
+            dataStore.edit { preferences ->
+
+                preferences[
+                    stringPreferencesKey("in_alarm_sound")
+                ] = "bundled"
+
+                preferences[
+                    stringPreferencesKey("tp_alarm_sound")
+                ] = "bundled"
+            }
+
+            val settings = repository.settings.first()
+
+            assertEquals(
+                AlarmSoundPreference.SystemDefault,
+                settings.inAlarmSound
+            )
+
+            assertEquals(
+                AlarmSoundPreference.SystemDefault,
+                settings.tpAlarmSound
+            )
+        }
+    }
+
+    @Test
+    fun bundledSoundIsSavedAsSystemDefault() {
+
+        runBlocking {
+
+            repository.setAlarmSound(
+                AlarmType.IN,
+                AlarmSoundPreference.Bundled
+            )
+
+            assertEquals(
+                "system_default",
+                dataStore.data.first()[
+                    stringPreferencesKey("in_alarm_sound")
+                ]
+            )
+
+            assertEquals(
+                AlarmSoundPreference.SystemDefault,
+                repository.settings.first().inAlarmSound
+            )
+        }
+    }
+
     // INVALID VALUES
 
     @Test
@@ -431,12 +493,12 @@ class SettingsRepositoryTest {
 
             repository.setAlarmSound(
                 AlarmType.IN,
-                AlarmSoundPreference.SystemDefault
+                AlarmSoundPreference.Custom("content://test/in")
             )
 
             repository.setAlarmSound(
                 AlarmType.TP,
-                AlarmSoundPreference.Bundled
+                AlarmSoundPreference.Custom("content://test/tp")
             )
 
             repository.resetSettings()

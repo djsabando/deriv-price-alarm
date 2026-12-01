@@ -8,6 +8,7 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.util.Log
+import com.derivpricealarm.app.settings.AlarmSoundPreference
 
 class AlarmManager(private val context: Context) {
 
@@ -16,21 +17,50 @@ class AlarmManager(private val context: Context) {
     }
 
     private var mediaPlayer: MediaPlayer? = null
+    private fun buildSoundSources(
+        preference: AlarmSoundPreference
+    ): List<Uri> {
 
-    private val soundSources: List<Uri>
-        get() = listOf(
-            Uri.parse(
-                "android.resource://${context.packageName}/${R.raw.alarm_sound}"
-            ),
-            RingtoneManager.getDefaultUri(
-                RingtoneManager.TYPE_ALARM
-            ),
-            RingtoneManager.getDefaultUri(
-                RingtoneManager.TYPE_RINGTONE
-            )
+        val bundledSound = Uri.parse(
+            "android.resource://${context.packageName}/${R.raw.alarm_sound}"
         )
 
+        val systemAlarm = RingtoneManager.getDefaultUri(
+            RingtoneManager.TYPE_ALARM
+        )
+
+        val systemRingtone = RingtoneManager.getDefaultUri(
+            RingtoneManager.TYPE_RINGTONE
+        )
+
+        val sources = when (preference) {
+
+            AlarmSoundPreference.Bundled -> listOf(
+                systemAlarm,
+                bundledSound,
+                systemRingtone
+            )
+
+            AlarmSoundPreference.SystemDefault -> listOf(
+                systemAlarm,
+                bundledSound,
+                systemRingtone
+            )
+
+            is AlarmSoundPreference.Custom -> listOf(
+                Uri.parse(preference.uri),
+                bundledSound,
+                systemAlarm,
+                systemRingtone
+            )
+        }
+
+        return sources.filterNotNull().distinct()
+    }
+
     fun startAlarm(
+        preference: AlarmSoundPreference =
+            AlarmSoundPreference.SystemDefault,
         onResult: (Boolean) -> Unit = {}
     ) {
 
@@ -38,10 +68,15 @@ class AlarmManager(private val context: Context) {
 
         checkAlarmVolume()
 
-        playSound(0, onResult)
+        val soundSources = buildSoundSources(preference)
+
+        Log.d(TAG, "Preferencia de sonido: $preference")
+
+        playSound(soundSources, 0, onResult)
     }
 
     private fun playSound(
+        soundSources: List<Uri>,
         sourceIndex: Int,
         onResult: (Boolean) -> Unit
     ) {
@@ -99,6 +134,7 @@ class AlarmManager(private val context: Context) {
                         Log.e(TAG, "Error al iniciar sonido", e)
 
                         handlePlaybackError(
+                            soundSources,
                             sourceIndex,
                             onResult
                         )
@@ -116,6 +152,7 @@ class AlarmManager(private val context: Context) {
                     )
 
                     handlePlaybackError(
+                        soundSources,
                         sourceIndex,
                         onResult
                     )
@@ -131,6 +168,7 @@ class AlarmManager(private val context: Context) {
             Log.e(TAG, "Error al preparar sonido", e)
 
             handlePlaybackError(
+                soundSources,
                 sourceIndex,
                 onResult
             )
@@ -138,6 +176,7 @@ class AlarmManager(private val context: Context) {
     }
 
     private fun handlePlaybackError(
+        soundSources: List<Uri>,
         sourceIndex: Int,
         onResult: (Boolean) -> Unit
     ) {
@@ -149,7 +188,11 @@ class AlarmManager(private val context: Context) {
             "Intentando siguiente fuente de audio"
         )
 
-        playSound(sourceIndex + 1, onResult)
+        playSound(
+            soundSources,
+            sourceIndex + 1,
+            onResult
+        )
     }
 
     private fun checkAlarmVolume() {

@@ -54,6 +54,4 @@ sealed class AppRoute(val route: String) {
         }
     }
 
-    data object TriggeredAlarm :
-        AppRoute("triggered_alarm")
 }
