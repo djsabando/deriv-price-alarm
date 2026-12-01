@@ -10,7 +10,7 @@
 | Stable branch | main |
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
-| Status | Phase 7 implementation validated; documentation and Git closure pending |
+| Status | Phase 8 functional integration validated; regression and Git closure pending |
 
 ## 1. Objective
 
@@ -206,7 +206,7 @@ Implement persistent application preferences.
 - [x] Implement observable settings state.
 - [x] Validate preference persistence.
 - [ ] Integrate connection warning preference with the monitoring
-      service (deferred to Phase 8).
+      service (deferred to Phase 9).
 
 ### Proposed Default Preferences
 
@@ -458,15 +458,15 @@ locked-screen presentation.
 | Total | 82 |
 
 Results are based on the developer's reported validation.
-The Compose interface uses DemoAppState through the debug
-NavigationPreviewActivity. Live service integration is pending.
+At the Phase 7 milestone, the Compose interface used DemoAppState
+through NavigationPreviewActivity. Live integration followed in Phase 8.
 
 - [x] Screen implementation and regression validation.
-- [ ] Update and review the three specification documents.
-- [ ] Commit and push Phase 7 to develop.
-- [ ] Verify clean working tree.
+- [x] Update and review the three specification documents.
+- [x] Commit and push Phase 7 to develop.
+- [x] Verify clean working tree.
 
-Phase 7 is ready for closure after these Git and documentation steps.
+Phase 7 closure was reported complete by the developer.
 
 ### Acceptance Criteria
 
@@ -491,27 +491,54 @@ monitoring service and domain logic.
 
 ### Tasks
 
-- [ ] Review current service binding.
-- [ ] Define observable application UI state.
-- [ ] Define instrument monitoring state.
-- [ ] Define alarm list state.
-- [ ] Define triggered alarm session state.
-- [ ] Connect live instrument prices.
-- [ ] Connect global monitoring status.
-- [ ] Connect individual instrument health.
-- [ ] Connect alarm creation.
-- [ ] Connect alarm editing.
-- [ ] Connect alarm deletion.
-- [ ] Connect alarm activation.
-- [ ] Connect alarm reactivation.
-- [ ] Connect user preferences and apply the connection warning
-      preference to the service without interrupting monitoring.
-- [ ] Connect global stop sound action.
-- [ ] Preserve state during activity recreation.
-- [ ] Prevent unnecessary recomposition.
-- [ ] Migrate MainActivity to the Compose interface.
-- [ ] Remove obsolete programmatic UI code
-      after successful migration.
+- [x] Review current service binding.
+- [x] Define observable application UI state (AppUiState).
+- [x] Implement AppViewModel with StateFlow and service callbacks.
+- [x] Define instrument monitoring state and alarm list state.
+- [x] Expose current sound playback and sounding alarm descriptions.
+- [x] Connect live instrument prices and aggregate instrument health.
+- [x] Connect global monitoring status.
+- [x] Connect alarm creation, editing, deletion and activation.
+- [x] Connect alarm reactivation.
+- [x] Connect persistent user preferences to Compose.
+- [x] Integrate native sound picker and battery settings access.
+- [x] Connect global stop sound action through a provisional dialog.
+- [x] Migrate MainActivity to the Compose interface.
+- [x] Replace demonstration navigation with live AppNavHost and AppScaffold.
+- [x] Remove obsolete programmatic UI code.
+- [x] Remove demonstration activity and state (developer-reported cleanup).
+- [ ] Validate post-cleanup compilation, installation and obsolete references.
+- [ ] Verify state preservation during activity recreation.
+- [ ] Profile recomposition and verify stale-price presentation.
+- [ ] Rerun and confirm automated regression tests.
+- [ ] Review updated documentation, commit and push to develop.
+- [ ] Verify clean working tree.
+
+Structured alarm session state, per-type playback and application of
+the connection warning preference to the service are deferred to
+Phase 9. Aggregate health is integrated; individual stale-price
+handling requires further verification.
+
+### Validation and Closure
+
+| Functional test group | Reported passed |
+|---|---:|
+| Prices and connectivity | 5/5 |
+| Alarm management | 9/9 |
+| Preferences | 9/9 |
+| Alarm triggering | 7/7 |
+| Background monitoring | 5/5 |
+| Total | 35/35 |
+
+The developer reported all functional checks passed before final
+cleanup. The device-specific test breakdown was not supplied.
+The Phase 7 automated baseline is 48 unit and 34 instrumented tests;
+Phase 8 rerun results have not been separately confirmed.
+
+Known follow-up items include activity recreation and sound picker
+callback recovery, custom URI access after reboot, stale-price
+handling, and the provisional Settings version label. Extended
+physical-device and overnight monitoring remain Phase 10 tasks.
 
 ### Architecture Principles
 
@@ -560,8 +587,11 @@ and triggered alarm experience.
 - [ ] Review existing AlarmManager implementation.
 - [ ] Implement independent IN and TP sounds.
 - [ ] Select distinct default alarm sounds.
-- [ ] Implement bundled sound selection.
-- [ ] Implement supported device sound selection.
+- [x] Implement bundled sound selection UI (Phase 8).
+- [x] Implement supported device sound selection UI (Phase 8).
+- [ ] Apply saved sound preferences to service playback.
+- [ ] Apply the connection warning preference to audible warnings
+      without affecting monitoring or reconnection.
 - [ ] Validate persisted sound access.
 - [ ] Preserve audio fallback behavior.
 - [ ] Verify playback uses the Android system alarm volume.
@@ -751,7 +781,8 @@ Prepare and publish the stable v0.2.0 version.
 - [ ] Review application permissions.
 - [ ] Review dependency configuration.
 - [ ] Review repository contents.
-- [ ] Update application versionName.
+- [ ] Update application versionName and derive the Settings version
+      label from actual build metadata.
 - [ ] Increment application versionCode.
 - [ ] Update README.md.
 - [ ] Create or update CHANGELOG.md.

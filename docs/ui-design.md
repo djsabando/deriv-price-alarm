@@ -8,7 +8,7 @@
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
 | Default theme | Dark Mode |
-| Status | Approved visual design — Phase 7 revisions |
+| Status | Approved visual design — Phase 8 integration update |
 
 ## 1. Design Philosophy
 
@@ -642,7 +642,9 @@ Sound selection supports the bundled sound, Android default
 alarm sound and supported custom device sounds. A shared
 selection screen handles IN and TP independently, with explicit
 save confirmation. Actual device sound access and playback
-remain subject to Phase 9 integration.
+remain subject to Phase 9 integration. The native Android alarm
+tone picker and preference saving were integrated in Phase 8;
+persisted URI access after reboot still requires validation.
 
 ### 10.4. Monitoring and Connectivity Section
 
@@ -663,6 +665,8 @@ an enable/disable switch.
 
 Connection descriptions use the secondary text color; status
 colors are reserved for the corresponding icon.
+The warning switch persists its value; applying it to audible
+service warnings is deferred to Phase 9.
 
 ### 10.5. Battery Section
 
@@ -790,6 +794,14 @@ and full-screen presentation restrictions.
 Notification-based controls shall remain available
 as a fallback.
 
+### 11.9. Interim Phase 8 Presentation
+
+Until the final screen is implemented, MainActivity presents a
+non-dismissible Material 3 dialog while price alarm audio is active.
+It displays the current sounding alarm descriptions and a single
+"Detener alarma" action. This is an interim implementation, not a
+replacement for the approved triggered alarm screen.
+
 ## 12. Price Presentation
 
 Prices shall follow a consistent numeric format.
@@ -885,18 +897,27 @@ ui/
     AlarmFormScreen.kt
     SettingsScreen.kt
     TriggeredAlarmScreen.kt
-    SoundSelectionScreen.kt
+    SoundSettingsScreen.kt
 
   navigation/
     AppNavHost.kt
     AppScaffold.kt
     AppBottomBar.kt
-    DemoAppState.kt
+    BottomNavItem.kt
     AppRoute.kt
 
-This structure reflects known Phase 7 components and planned
-Phase 9 alarm presentation components. DemoAppState is temporary.
-Exact supporting screen filenames may evolve during integration.
+  state/
+    AppUiState.kt
+
+  viewmodel/
+    AppViewModel.kt
+
+This structure reflects Phase 8 integration and planned Phase 9
+components. Supporting component filenames remain illustrative.
+The temporary demonstration activity and state were removed during
+cleanup; final post-cleanup build verification remains pending.
+MainActivity hosts the Compose theme and AppScaffold. AppNavHost
+receives live state and delegates operations to AppViewModel.
 
 ## 15. Responsive Layout and Accessibility
 
@@ -938,9 +959,10 @@ Previews should include:
 Preview data shall be fictional and shall not
 connect to the live monitoring service.
 
-Phase 7 screens and navigation were validated with simulated
-state. Live service integration and triggered alarm presentation
-remain pending.
+Phase 7 screens were validated with simulated state. Phase 8
+connected the primary screens to live service data; the developer
+reported successful functional validation. Final triggered alarm
+presentation remains pending.
 
 Final visual validation shall be performed using
 the Android emulator and a physical device.
@@ -963,3 +985,15 @@ The following constraints shall be preserved:
 
 The approved visual prototypes shall remain the
 reference for screen composition and appearance.
+
+
+## 18. Phase 8 Implementation Notes
+
+The launcher identity retains the name Deriv Price Alarm and uses
+a dark clock-and-chart icon with blue, green and rose accents.
+Adaptive and monochrome resources were introduced; themed icon
+and older-device compatibility checks remain pending.
+
+The Settings version label is currently a provisional v0.2.0
+label, not a verified installed-version value. It must be aligned
+with build metadata before release.

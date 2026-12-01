@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.70"
+        android:scaleY="0.70">
+
+        <!-- Clock legs and top button -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:pathData="M37,72 L31,81 M71,72 L77,81 M54,25 V32 M49,25 H59" />
+
+        <!-- Alarm bells -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M29,38 Q24,25 38,24 Q43,24 46,28 Z M79,38 Q84,25 70,24 Q65,24 62,28 Z" />
+
+        <!-- Sound waves -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:pathData="M25,29 Q26,21 34,19 M83,29 Q82,21 74,19" />
+
+        <!-- Clock outline -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="5"
+            android:pathData="M54,31 A23,23 0,1 1,54,77 A23,23 0,1 1,54,31 Z" />
+
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="0.75"
+            android:scaleY="0.75">
+
+            <!-- Price movement -->
+            <path
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="2.5"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:pathData="M39,52 L49,44 L55,48 L67,37 M61,37 H67 V43" />
+
+            <!-- Candlestick wicks -->
+            <path
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="1.7"
+                android:pathData="M43,57 V71 M54,53 V67 M65,49 V63" />
+
+            <!-- Candlestick bodies -->
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M39.5,60 H46.5 V68 H39.5 Z M50.5,56 H57.5 V64 H50.5 Z M61.5,52 H68.5 V60 H61.5 Z" />
+
+        </group>
+    </group>
+</vector>

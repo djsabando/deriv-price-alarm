@@ -1,3 +1,4 @@
+@file:JvmName("AppNavHostKt")
 
 package com.derivpricealarm.app.ui.navigation
 
@@ -12,20 +13,59 @@ import androidx.navigation.navArgument
 import com.derivpricealarm.app.AlarmType
 import com.derivpricealarm.app.MarketSymbol
 import com.derivpricealarm.app.ui.screens.*
+import com.derivpricealarm.app.ui.state.AppUiState
+import com.derivpricealarm.app.ui.viewmodel.AppViewModel
+import android.app.Activity
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun AppNavHost(
+fun LiveAppNavHost(
     navController: NavHostController,
-    appState: DemoAppState,
+    appState: AppUiState,
+    viewModel: AppViewModel,
     modifier: Modifier = Modifier
 ) {
-    var demoMessage by remember {
+
+    val context = LocalContext.current
+
+    var uiMessage by remember {
         mutableStateOf<String?>(null)
     }
 
     var soundPickerCallback by remember {
         mutableStateOf<((String?) -> Unit)?>(null)
     }
+
+    val soundPickerLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+
+            val callback = soundPickerCallback
+
+            soundPickerCallback = null
+
+            if (result.resultCode == Activity.RESULT_OK) {
+
+                @Suppress("DEPRECATION")
+                val selectedUri =
+                    result.data?.getParcelableExtra<Uri>(
+                        RingtoneManager.EXTRA_RINGTONE_PICKED_URI
+                    )
+
+                callback?.invoke(selectedUri?.toString())
+
+            } else {
+
+                callback?.invoke(null)
+            }
+        }
 
     NavHost(
         navController = navController,
@@ -69,10 +109,10 @@ fun AppNavHost(
                     )
                 },
 
-                onDeleteAlarm = appState::removeAlarm,
+                onDeleteAlarm = viewModel::removeAlarm,
 
                 onAlarmActiveChange =
-                    appState::setAlarmActive,
+                    viewModel::setAlarmActive,
 
                 onViewAllAlarms = {
                     navController.navigate(
@@ -120,10 +160,10 @@ fun AppNavHost(
                     )
                 },
 
-                onDeleteAlarm = appState::removeAlarm,
+                onDeleteAlarm = viewModel::removeAlarm,
 
                 onAlarmActiveChange =
-                    appState::setAlarmActive
+                    viewModel::setAlarmActive
             )
         }
 
@@ -152,13 +192,19 @@ fun AppNavHost(
                 initialMarket = initialMarket,
 
                 onSave = { market, type, price ->
-                    appState.addAlarm(
+
+                    val success = viewModel.addAlarm(
                         market,
                         type,
                         price
                     )
 
-                    navController.popBackStack()
+                    if (success) {
+                        navController.popBackStack()
+                    } else {
+                        uiMessage =
+                            "No se pudo crear la alarma. Inténtalo nuevamente."
+                    }
                 }
             )
         }
@@ -187,14 +233,20 @@ fun AppNavHost(
                     existingAlarm = alarm,
 
                     onSave = { market, type, price ->
-                        appState.updateAlarm(
+
+                        val success = viewModel.updateAlarm(
                             alarm.id,
                             market,
                             type,
                             price
                         )
 
-                        navController.popBackStack()
+                        if (success) {
+                            navController.popBackStack()
+                        } else {
+                            uiMessage =
+                                "No se pudo actualizar la alarma. Inténtalo nuevamente."
+                        }
                     }
                 )
             } else {
@@ -213,21 +265,21 @@ fun AppNavHost(
                 batteryOptimizationIgnored =
                     appState.batteryOptimizationIgnored,
 
-                inSoundName = appState.getSoundName(
+                inSoundName = viewModel.getSoundName(
                     appState.settings.inAlarmSound
                 ),
 
-                tpSoundName = appState.getSoundName(
+                tpSoundName = viewModel.getSoundName(
                     appState.settings.tpAlarmSound
                 ),
 
                 appVersion = "0.2.0",
 
                 onDarkModeChange =
-                    appState::setDarkMode,
+                    viewModel::setDarkMode,
 
                 onConnectionWarningChange =
-                    appState::setConnectionWarning,
+                    viewModel::setConnectionWarning,
 
                 onSoundClick = { type ->
                     navController.navigate(
@@ -236,9 +288,19 @@ fun AppNavHost(
                 },
 
                 onBatteryOptimizationClick = {
-                    demoMessage =
-                        "La configuración de batería se " +
-                                "integrará con Android en la fase 8."
+
+                    try {
+                        val intent = Intent(
+                            Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
+                        )
+
+                        context.startActivity(intent)
+
+                    } catch (exception: Exception) {
+
+                        uiMessage =
+                            "No se pudieron abrir los ajustes de batería."
+                    }
                 }
             )
         }
@@ -266,14 +328,59 @@ fun AppNavHost(
                     alarmType = alarmType,
 
                     currentPreference =
-                        appState.getAlarmSound(alarmType),
+                        viewModel.getAlarmSound(alarmType),
 
-                    onSelectCustomSound = { _, callback ->
+                    onSelectCustomSound = { currentUri, callback ->
+
                         soundPickerCallback = callback
+
+                        val intent = Intent(
+                            RingtoneManager.ACTION_RINGTONE_PICKER
+                        ).apply {
+
+                            putExtra(
+                                RingtoneManager.EXTRA_RINGTONE_TYPE,
+                                RingtoneManager.TYPE_ALARM
+                            )
+
+                            putExtra(
+                                RingtoneManager.EXTRA_RINGTONE_TITLE,
+                                "Seleccionar sonido de alarma"
+                            )
+
+                            putExtra(
+                                RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT,
+                                false
+                            )
+
+                            putExtra(
+                                RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT,
+                                false
+                            )
+
+                            putExtra(
+                                RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                                currentUri?.let { Uri.parse(it) }
+                            )
+                        }
+
+                        try {
+
+                            soundPickerLauncher.launch(intent)
+
+                        } catch (exception: Exception) {
+
+                            soundPickerCallback = null
+
+                            callback(null)
+
+                            uiMessage =
+                                "No se pudo abrir el selector de sonidos."
+                        }
                     },
 
                     onSave = { preference ->
-                        appState.setAlarmSound(
+                        viewModel.setAlarmSound(
                             alarmType,
                             preference
                         )
@@ -309,13 +416,13 @@ fun AppNavHost(
 
     // SIMULATED ANDROID ACTION
 
-    demoMessage?.let { message ->
+    uiMessage?.let { message ->
         AlertDialog(
             onDismissRequest = {
-                demoMessage = null
+                uiMessage = null
             },
             title = {
-                Text("Acción simulada")
+                Text("Deriv Price Alarm")
             },
             text = {
                 Text(message)
@@ -323,7 +430,7 @@ fun AppNavHost(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        demoMessage = null
+                        uiMessage = null
                     }
                 ) {
                     Text("Aceptar")
@@ -332,44 +439,4 @@ fun AppNavHost(
         )
     }
 
-    // SIMULATED CUSTOM SOUND PICKER
-
-    soundPickerCallback?.let { callback ->
-        AlertDialog(
-            onDismissRequest = {
-                callback(null)
-                soundPickerCallback = null
-            },
-            title = {
-                Text("Seleccionar sonido")
-            },
-            text = {
-                Text(
-                    "Simulación del selector de sonidos de Android."
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        callback(
-                            "content://preview/alarm/1"
-                        )
-                        soundPickerCallback = null
-                    }
-                ) {
-                    Text("Seleccionar")
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        callback(null)
-                        soundPickerCallback = null
-                    }
-                ) {
-                    Text("Cancelar")
-                }
-            }
-        )
-    }
 }

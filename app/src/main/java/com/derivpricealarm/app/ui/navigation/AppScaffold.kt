@@ -1,4 +1,3 @@
-
 package com.derivpricealarm.app.ui.navigation
 
 import androidx.compose.foundation.layout.padding
@@ -9,12 +8,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.derivpricealarm.app.ui.state.AppUiState
+import com.derivpricealarm.app.ui.viewmodel.AppViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppScaffold(
-    appState: DemoAppState
+fun LiveAppScaffold(
+    appState: AppUiState,
+    viewModel: AppViewModel
 ) {
+
     val navController = rememberNavController()
 
     val backStackEntry by
@@ -75,9 +78,10 @@ fun AppScaffold(
         }
     ) { innerPadding ->
 
-        AppNavHost(
+        LiveAppNavHost(
             navController = navController,
             appState = appState,
+            viewModel = viewModel,
             modifier = Modifier.padding(innerPadding)
         )
     }

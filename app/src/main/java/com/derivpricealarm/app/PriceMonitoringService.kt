@@ -672,7 +672,7 @@ class PriceMonitoringService : Service() {
         }
     }
 
-    private fun getHealthyInstrumentCount(): Int {
+    fun getHealthyInstrumentCount(): Int {
 
         if (connectionStatus != "Conectado a Deriv") {
             return 0

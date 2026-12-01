@@ -8,7 +8,7 @@
 | Baseline version | v0.1.0 |
 | Platform | Android |
 | Development branch | develop |
-| Status | Approved functional design — Phase 7 revisions |
+| Status | Approved functional design — Phase 8 integration update |
 
 ## 1. Project Overview
 
@@ -551,3 +551,26 @@ The following details require validation during development:
 
 These considerations shall not be treated as verified
 capabilities until physical-device testing is completed.
+
+
+## 13. Phase 8 Implementation Status
+
+The approved requirements remain unchanged. The Compose interface
+now uses live service data through AppUiState and AppViewModel.
+Alarm management, navigation, theme persistence, native sound
+selection and battery settings access have been integrated.
+
+The developer reported 35 of 35 functional checks passed, including
+reconnection, alarm management, preference persistence, continuous
+playback, global stopping and background monitoring. These results
+do not establish extended or overnight reliability.
+
+The existing global stop action is available through a provisional
+Compose dialog. Structured trigger records, timestamps, final alarm
+presentation and locked-screen controls remain Phase 9 requirements.
+Sound preferences are saved independently, but playback does not yet
+consume them. The connection warning preference is persisted but
+not yet applied to the service; this integration is deferred to Phase 9.
+
+The 82 automated tests passed in Phase 7; their Phase 8 rerun,
+post-cleanup build verification and Git closure remain unconfirmed.

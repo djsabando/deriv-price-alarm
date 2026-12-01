@@ -28,11 +28,6 @@
 
         </activity>
 
-        <activity
-            android:name=".ui.NavigationPreviewActivity"
-            android:exported="true" />
-
-
         <service
             android:name=".PriceMonitoringService"
             android:exported="false"
