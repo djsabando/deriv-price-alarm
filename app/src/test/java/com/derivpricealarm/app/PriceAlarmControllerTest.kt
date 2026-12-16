@@ -181,7 +181,7 @@ class PriceAlarmControllerTest {
     }
 
     @Test
-    fun editingPreservesAlarmState() {
+    fun editingReactivatesTriggeredAlarm() {
 
         val alarm = createAlarm(
             isActive = false,
@@ -190,7 +190,7 @@ class PriceAlarmControllerTest {
 
         controller.addAlarm(alarm)
 
-        controller.updateAlarm(
+        val result = controller.updateAlarm(
             id = alarm.id,
             symbol = alarm.symbol,
             targetPrice = 120.0,
@@ -200,9 +200,130 @@ class PriceAlarmControllerTest {
         val updated =
             controller.getAllAlarms().single()
 
-        assertFalse(updated.isActive)
+        assertTrue(result)
+        assertTrue(updated.isActive)
+        assertFalse(updated.isTriggered)
+        assertEquals(alarm.id, updated.id)
+    }
 
+    @Test
+    fun editingReactivatesInactiveAlarm() {
+
+        val alarm = createAlarm(
+            isActive = false,
+            isTriggered = false
+        )
+
+        controller.addAlarm(alarm)
+
+        assertTrue(
+            controller.updateAlarm(
+                id = alarm.id,
+                symbol = alarm.symbol,
+                targetPrice = 120.0,
+                alarmType = AlarmType.IN
+            )
+        )
+
+        val updated =
+            controller.getAllAlarms().single()
+
+        assertTrue(updated.isActive)
+        assertFalse(updated.isTriggered)
+    }
+
+    @Test
+    fun editingKeepsActiveAlarmActive() {
+
+        val alarm = createAlarm()
+
+        controller.addAlarm(alarm)
+
+        assertTrue(
+            controller.updateAlarm(
+                id = alarm.id,
+                symbol = alarm.symbol,
+                targetPrice = 120.0,
+                alarmType = AlarmType.IN
+            )
+        )
+
+        val updated =
+            controller.getAllAlarms().single()
+
+        assertTrue(updated.isActive)
+        assertFalse(updated.isTriggered)
+    }
+
+    @Test
+    fun editedAlarmCanTriggerAgain() {
+
+        val alarm = createAlarm()
+
+        controller.addAlarm(alarm)
+
+        controller.processPrice(
+            "BOOM1000",
+            100.0
+        )
+
+        assertEquals(1, triggeredAlarms.size)
+
+        assertTrue(
+            controller.updateAlarm(
+                id = alarm.id,
+                symbol = alarm.symbol,
+                targetPrice = 90.0,
+                alarmType = AlarmType.IN
+            )
+        )
+
+        controller.processPrice(
+            "BOOM1000",
+            90.0
+        )
+
+        assertEquals(2, triggeredAlarms.size)
+
+        val updated =
+            controller.getAllAlarms().single {
+                it.id == alarm.id
+            }
+
+        assertFalse(updated.isActive)
         assertTrue(updated.isTriggered)
+    }
+
+    @Test
+    fun editedAlarmActivationIsPersisted() {
+
+        val alarm = createAlarm(
+            isActive = false,
+            isTriggered = true
+        )
+
+        controller.addAlarm(alarm)
+
+        assertTrue(
+            controller.updateAlarm(
+                id = alarm.id,
+                symbol = alarm.symbol,
+                targetPrice = 120.0,
+                alarmType = AlarmType.TP
+            )
+        )
+
+        val restoredController =
+            PriceAlarmController(storage) { _, _ -> }
+
+        val restored =
+            restoredController.getAllAlarms().single()
+
+        assertEquals(alarm.id, restored.id)
+        assertTrue(restored.isActive)
+        assertFalse(restored.isTriggered)
+        assertEquals(120.0, restored.targetPrice, 0.0)
+        assertEquals(AlarmType.TP, restored.alarmType)
     }
 
     @Test
@@ -389,8 +510,13 @@ class PriceAlarmControllerTest {
 
         assertEquals(1, triggeredAlarms.size)
 
-        val result =
-            controller.getAllAlarms().single()
+        val alarms = controller.getAllAlarms()
+
+        assertEquals(2, alarms.size)
+
+        val result = alarms.single {
+            it.id == alarm.id
+        }
 
         assertTrue(result.isTriggered)
 
@@ -408,8 +534,8 @@ class PriceAlarmControllerTest {
         )
 
         assertEquals(
-            result,
-            storage.loadAlarms().single()
+            alarms,
+            storage.loadAlarms()
         )
     }
 
@@ -508,9 +634,14 @@ class PriceAlarmControllerTest {
         )
 
         assertEquals(
-            2,
+            4,
             controller.getAllAlarms()
                 .count { it.isActive }
+        )
+
+        assertEquals(
+            6,
+            controller.getAllAlarms().size
         )
 
         assertEquals(5, storage.saveCount)
@@ -540,6 +671,369 @@ class PriceAlarmControllerTest {
         assertTrue(triggeredAlarms.isEmpty())
 
         assertEquals(1, storage.saveCount)
+    }
+
+    // AUTOMATIC TAKE PROFIT
+
+    private fun assertAutomaticTp(
+        symbol: String,
+        entryTarget: Double,
+        detectedPrice: Double,
+        expectedTp: Double
+    ) {
+
+        val entry = createAlarm(
+            symbol = symbol,
+            targetPrice = entryTarget,
+            alarmType = AlarmType.IN
+        )
+
+        assertTrue(controller.addAlarm(entry))
+
+        controller.processPrice(
+            symbol,
+            detectedPrice
+        )
+
+        val alarms = controller.getAllAlarms()
+
+        assertEquals(2, alarms.size)
+
+        val original = alarms.single {
+            it.id == entry.id
+        }
+
+        val tp = alarms.single {
+            it.alarmType == AlarmType.TP
+        }
+
+        assertTrue(original.isTriggered)
+        assertFalse(original.isActive)
+
+        assertNotEquals(entry.id, tp.id)
+        assertEquals(symbol, tp.symbol)
+        assertEquals(expectedTp, tp.targetPrice, 0.0)
+
+        assertTrue(tp.isActive)
+        assertFalse(tp.isTriggered)
+
+        assertEquals(
+            symbol.startsWith("BOOM"),
+            tp.isAscending
+        )
+
+        assertEquals(1, triggeredAlarms.size)
+        assertEquals(entry.id, triggeredAlarms.single().first.id)
+
+        assertEquals(2, storage.saveCount)
+        assertEquals(alarms, storage.loadAlarms())
+
+        assertEquals(tp.id, alarms.first().id)
+    }
+
+    @Test
+    fun generatesAutomaticTpForBoom1000() {
+
+        assertAutomaticTp(
+            symbol = "BOOM1000",
+            entryTarget = 16000.0,
+            detectedPrice = 15998.0,
+            expectedTp = 16010.0
+        )
+    }
+
+    @Test
+    fun generatesAutomaticTpForBoom900() {
+
+        assertAutomaticTp(
+            symbol = "BOOM900",
+            entryTarget = 9700.0,
+            detectedPrice = 9697.0,
+            expectedTp = 9710.0
+        )
+    }
+
+    @Test
+    fun generatesAutomaticTpForCrash900() {
+
+        assertAutomaticTp(
+            symbol = "CRASH900",
+            entryTarget = 15800.0,
+            detectedPrice = 15803.0,
+            expectedTp = 15790.0
+        )
+    }
+
+    @Test
+    fun generatesAutomaticTpForCrash600() {
+
+        assertAutomaticTp(
+            symbol = "CRASH600",
+            entryTarget = 21800.0,
+            detectedPrice = 21804.0,
+            expectedTp = 21790.0
+        )
+    }
+
+    @Test
+    fun repeatedTicksDoNotGenerateDuplicateTp() {
+
+        controller.addAlarm(createAlarm())
+
+        controller.processPrice("BOOM1000", 99.0)
+        controller.processPrice("BOOM1000", 98.0)
+        controller.processPrice("BOOM1000", 97.0)
+
+        val alarms = controller.getAllAlarms()
+
+        assertEquals(2, alarms.size)
+
+        assertEquals(
+            1,
+            alarms.count {
+                it.alarmType == AlarmType.TP
+            }
+        )
+
+        assertEquals(1, triggeredAlarms.size)
+        assertEquals(2, storage.saveCount)
+    }
+
+    @Test
+    fun automaticTpDoesNotGenerateAnotherAlarm() {
+
+        controller.addAlarm(createAlarm())
+
+        controller.processPrice("BOOM1000", 99.0)
+
+        val tp = controller.getAllAlarms().single {
+            it.alarmType == AlarmType.TP
+        }
+
+        controller.processPrice(
+            tp.symbol,
+            tp.targetPrice
+        )
+
+        val alarms = controller.getAllAlarms()
+
+        assertEquals(2, alarms.size)
+
+        assertTrue(
+            alarms.all {
+                it.isTriggered && !it.isActive
+            }
+        )
+
+        assertEquals(2, triggeredAlarms.size)
+
+        assertEquals(
+            tp.id,
+            triggeredAlarms.last().first.id
+        )
+
+        assertEquals(3, storage.saveCount)
+    }
+
+    @Test
+    fun simultaneousEntriesGenerateIndependentTpAlarms() {
+
+        val first = createAlarm()
+        val second = createAlarm()
+
+        controller.addAlarm(first)
+        controller.addAlarm(second)
+
+        controller.processPrice("BOOM1000", 99.0)
+
+        val alarms = controller.getAllAlarms()
+
+        val tpAlarms = alarms.filter {
+            it.alarmType == AlarmType.TP
+        }
+
+        assertEquals(4, alarms.size)
+        assertEquals(2, tpAlarms.size)
+
+        assertEquals(
+            2,
+            tpAlarms.map { it.id }.toSet().size
+        )
+
+        assertTrue(
+            tpAlarms.all {
+                it.isActive &&
+                        !it.isTriggered &&
+                        it.targetPrice == 110.0
+            }
+        )
+
+        assertEquals(2, triggeredAlarms.size)
+        assertEquals(3, storage.saveCount)
+    }
+
+    @Test
+    fun automaticTpSurvivesControllerRecreation() {
+
+        val entry = createAlarm()
+
+        controller.addAlarm(entry)
+
+        controller.processPrice("BOOM1000", 99.0)
+
+        val originalAlarms =
+            controller.getAllAlarms()
+
+        val restoredController =
+            PriceAlarmController(storage) { _, _ -> }
+
+        assertEquals(
+            originalAlarms,
+            restoredController.getAllAlarms()
+        )
+
+        restoredController.processPrice(
+            "BOOM1000",
+            98.0
+        )
+
+        assertEquals(
+            originalAlarms,
+            restoredController.getAllAlarms()
+        )
+
+        assertEquals(2, storage.saveCount)
+    }
+
+    @Test
+    fun reactivatedEntryGeneratesNewIndependentTp() {
+
+        val entry = createAlarm()
+
+        controller.addAlarm(entry)
+
+        controller.processPrice("BOOM1000", 99.0)
+
+        controller.setAlarmActive(
+            entry.id,
+            true
+        )
+
+        controller.processPrice("BOOM1000", 98.0)
+
+        val alarms = controller.getAllAlarms()
+
+        val tpAlarms = alarms.filter {
+            it.alarmType == AlarmType.TP
+        }
+
+        assertEquals(3, alarms.size)
+        assertEquals(2, tpAlarms.size)
+
+        assertEquals(
+            2,
+            tpAlarms.map { it.id }.toSet().size
+        )
+
+        assertTrue(
+            tpAlarms.all {
+                it.isActive && !it.isTriggered
+            }
+        )
+
+        assertEquals(2, triggeredAlarms.size)
+        assertEquals(4, storage.saveCount)
+    }
+
+    @Test
+    fun automaticTpCanBeEditedDisabledAndRemoved() {
+
+        val entry = createAlarm()
+
+        controller.addAlarm(entry)
+
+        controller.processPrice("BOOM1000", 99.0)
+
+        val tp = controller.getAllAlarms().single {
+            it.alarmType == AlarmType.TP
+        }
+
+        assertTrue(
+            controller.updateAlarm(
+                id = tp.id,
+                symbol = tp.symbol,
+                targetPrice = 115.0,
+                alarmType = AlarmType.TP
+            )
+        )
+
+        val edited = controller.getAllAlarms().single {
+            it.id == tp.id
+        }
+
+        assertEquals(115.0, edited.targetPrice, 0.0)
+
+        controller.setAlarmActive(tp.id, false)
+
+        controller.processPrice("BOOM1000", 120.0)
+
+        assertEquals(1, triggeredAlarms.size)
+
+        controller.removeAlarm(tp.id)
+
+        val remaining =
+            controller.getAllAlarms().single()
+
+        assertEquals(entry.id, remaining.id)
+        assertTrue(remaining.isTriggered)
+        assertFalse(remaining.isActive)
+    }
+
+    @Test
+    fun invalidAutomaticTpDoesNotPreventEntryTrigger() {
+
+        val entry = createAlarm(
+            symbol = "CRASH600",
+            targetPrice = 5.0
+        )
+
+        controller.addAlarm(entry)
+
+        controller.processPrice("CRASH600", 6.0)
+
+        val remaining =
+            controller.getAllAlarms().single()
+
+        assertEquals(entry.id, remaining.id)
+        assertTrue(remaining.isTriggered)
+        assertFalse(remaining.isActive)
+
+        assertEquals(1, triggeredAlarms.size)
+        assertEquals(2, storage.saveCount)
+    }
+
+    @Test
+    fun entryMustTriggerBeforeAutomaticTpIsCreated() {
+
+        controller.addAlarm(createAlarm())
+
+        controller.processPrice("BOOM1000", 105.0)
+
+        assertEquals(
+            1,
+            controller.getAllAlarms().size
+        )
+
+        assertTrue(triggeredAlarms.isEmpty())
+
+        controller.processPrice("BOOM1000", 100.0)
+
+        assertEquals(
+            2,
+            controller.getAllAlarms().size
+        )
+
+        assertEquals(1, triggeredAlarms.size)
     }
 
     // FILTERING AND DATA PROTECTION

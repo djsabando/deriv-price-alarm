@@ -1,14 +1,14 @@
-
 # Deriv Price Alarm — Functional Requirements
 
 | Property | Value |
 |---|---|
 | Project | Deriv Price Alarm |
-| Target version | v0.2.0 |
+| Target version | v1.0.0 (planned stable release) |
 | Baseline version | v0.1.0 |
 | Platform | Android |
 | Development branch | develop |
-| Status | Phase 9 functional implementation validated; Git closure pending |
+| Status | Phase 10 UX refinement implemented and developer-validated; consolidation and Git closure pending |
+| Current feature branch | feature/ux-refinement |
 
 ## 1. Project Overview
 
@@ -31,7 +31,7 @@ The application shall monitor the following instruments:
 | Crash 900 | CRASH900 |
 | Crash 600 | CRASH600 |
 
-All four instruments shall be monitored simultaneously.
+All four instruments shall be monitored simultaneously. These are the fixed supported instruments for v1.0.0. A configurable instrument catalog is a future enhancement, not part of this release.
 
 ## 3. Alarm Management
 
@@ -66,15 +66,44 @@ the selected instrument and alarm type.
 
 Users shall not manually select the alarm direction.
 
-### FR-004 — Independent Alarms
+### FR-004 — Independent Alarms and Automatic TP Generation
 
-IN and TP alarms shall operate independently.
+IN and TP alarms remain independent records. Users may create either
+type manually and manage each alarm independently.
 
-Triggering an IN alarm shall not automatically create,
-activate, or modify a TP alarm.
+Whenever an active IN alarm triggers, the controller shall create one
+new active TP alarm for the same instrument, using the IN alarm's
+configured target price (not the detected market price):
 
-Users shall manually configure TP alarms after performing
-their own market analysis.
+| Instrument | Automatic TP target | TP condition |
+|---|---|---|
+| Boom 1000 | IN target + 10.0 | Price >= TP target |
+| Boom 900 | IN target + 10.0 | Price >= TP target |
+| Crash 900 | IN target - 10.0 | Price <= TP target |
+| Crash 600 | IN target - 10.0 | Price <= TP target |
+
+The offset is fixed at 10 price units, not a percentage, and is not
+user-configurable. For example, Boom 1000 IN at 16234.0 creates an
+active TP at 16244.0, even if the observed trigger price differs.
+
+The original IN becomes triggered and inactive. The generated TP
+has its own new identifier, is active and not triggered, and is
+inserted at the start of the list. The controller persists the
+triggered IN and generated TP together before notifying the trigger
+listener. The generated TP participates in evaluation on subsequent
+price updates, not in the originating tick's trigger set.
+
+Repeated ticks shall not generate another TP for an already-triggered
+IN. A manually rearmed IN can generate a new independent TP when it
+triggers again. Several IN alarms may each generate their own TP.
+A TP trigger shall not create another alarm. If the calculated target
+is non-finite or non-positive, the TP shall not be created; the IN
+still triggers normally.
+
+Generated TP alarms can be edited, disabled, rearmed and deleted
+like manually created alarms. No persistent parent-child relationship,
+cascading edits/deletion, automatic order placement or trade execution
+is introduced.
 
 ### FR-005 — Alarm Creation
 
@@ -87,29 +116,44 @@ The alarm creation form shall contain:
 - Description of the triggering condition.
 - Create alarm action.
 
+Creation is accessed from the Alarms screen, including when opened
+from a Home instrument card. A new alarm is active and not triggered.
+
 The target price must be a valid, finite, positive number.
 
 ### FR-006 — Alarm Editing
 
-Users shall be able to modify an existing alarm's:
+Users shall be able to modify an existing alarm's instrument,
+alarm type and target price. The direction shall be recalculated
+automatically.
 
-- Instrument.
-- Alarm type.
-- Target price.
+Tapping an alarm card opens the shared form in editing mode
+with its existing values preloaded. The form provides Eliminar and
+Guardar actions. Successfully saving an edit shall preserve the
+alarm identifier and list position, activate the alarm and reset its
+triggered status (isActive = true, isTriggered = false), regardless
+of its previous state.
 
-The direction shall be recalculated automatically.
-
-The creation form shall be reused for editing, with the
-existing values preloaded. Editing shall preserve the alarm
-identifier, activation state, triggered state and list position.
+Invalid prices cannot be saved. If the current price already meets
+the condition, the immediate-trigger warning and confirmation shall
+be preserved. Saving after confirmation permits evaluation on a
+subsequent quotation. Leaving without saving or cancelling a
+confirmation shall not modify the alarm.
 
 ### FR-007 — Alarm Deletion
 
-Users shall be able to permanently delete individual alarms.
+Users shall be able to permanently delete individual alarms from
+Home and Alarms by swiping an alarm card horizontally in either
+direction. A completed dismissal immediately deletes the alarm
+without a confirmation dialog. An incomplete dismissal returns the
+card to its original position.
 
-Deletion shall require user confirmation.
+The Edit Alarm form also exposes an Eliminar action; deletion from
+that action requires explicit confirmation. Both paths persist removal
+and update the alarm lists. Deleting one alarm does not delete another,
+including a TP generated from that alarm.
 
-Alarm duplication is not required.
+Alarm duplication and undo are not required.
 
 ### FR-008 — Alarm Status
 
@@ -137,7 +181,8 @@ Configured alarms and their statuses shall persist across:
 - Service restart.
 - Application relaunch.
 
-New alarms shall appear first in Home and Alarms. Editing,
+New manually created and automatically generated TP alarms shall
+appear first in Home and Alarms. Editing,
 activation and deactivation shall preserve their positions.
 The stored list order shall persist across relaunches.
 
@@ -157,9 +202,12 @@ The home screen shall display:
 - Four instrument cards in a 2x2 grid.
 - Real-time instrument prices.
 - Active alarm count per instrument.
-- Alarm summary.
-- New alarm action.
+- Alarm summary and View All action.
+- Alarm cards with tap-to-edit, activation switches and swipe-to-delete.
 - Bottom navigation.
+
+Home shall not provide a New Alarm button. Users create alarms
+from Alarms (including instrument-filtered navigation).
 
 ### FR-012 — Instrument-Based Alarm Navigation
 
@@ -196,13 +244,11 @@ Each alarm card shall provide:
 - Target price.
 - Triggering direction expressed through the comparison operator.
 - Current status.
-- Activation switch.
-- Context menu.
+- Activation switch, independent of card editing.
+- Tap-to-edit navigation.
+- Bidirectional swipe-to-delete without confirmation.
 
-The vertical ellipsis shall expand an inline action row containing:
-
-- Edit.
-- Delete.
+No vertical ellipsis or inline contextual action row shall be shown.
 
 ### FR-014 — Settings Screen
 
@@ -244,6 +290,9 @@ Alarm forms, sound selection and triggered alarm presentation
 shall be secondary destinations. Bottom navigation shall be
 visible only on primary destinations. Selecting the Alarms tab
 or View All from Home shall reset instrument and status filters.
+Application NavHost transitions shall be immediate (no entry, exit
+or back-stack fade/slide animation). Component gestures and Android
+system transitions are not disabled by this requirement.
 
 ## 5. Sound Management
 
@@ -310,10 +359,18 @@ When an alarm triggers, the application shall present:
 - Global stop sound action.
 - Current monitoring status.
 
+Session presentation uses the first triggered alarm's type: IN uses
+the danger/rose-red accent and TP uses the success/green accent.
+The circular indicator tint, ringing bell, "¡Alarma activada!" title
+and global stop button use the same session accent. Audio failure
+and connection status keep their existing semantic colors.
+
 ### FR-024 — Multiple Triggered Alarms
 
 The triggered alarm screen shall support displaying
-multiple alarms within the same active alarm session.
+multiple alarms within the same active alarm session. The first
+triggered alarm determines the session accent and audio priority;
+no additional mixed IN/TP session policy is required.
 
 ### FR-025 — Locked Screen Behavior
 
@@ -471,6 +528,9 @@ The interface shall prioritize:
 - Immediate alarm identification.
 - Accessible controls.
 - Minimal configuration errors.
+- Direct alarm editing by tapping the card.
+- Bidirectional swipe deletion and balanced form actions.
+- Immediate application navigation.
 
 ### NFR-005 — Battery Efficiency
 
@@ -482,7 +542,7 @@ extended physical-device testing.
 
 ### NFR-006 — Backward Compatibility
 
-The migration to v0.2.0 shall preserve the functional
+The migration to v1.0.0 shall preserve the functional
 capabilities established in v0.1.0.
 
 ### NFR-007 — Device Compatibility
@@ -495,7 +555,7 @@ implemented with appropriate compatibility handling.
 
 ## 10. Out of Scope
 
-The following features are excluded from v0.2.0:
+The following features are excluded from v1.0.0:
 
 - Automated trading.
 - Trade execution.
@@ -503,7 +563,9 @@ The following features are excluded from v0.2.0:
 - Technical analysis tools.
 - Price charts.
 - Historical market data visualization.
-- Automatic IN and TP linking.
+- Persistent IN/TP linking, cascading alarm modifications or deletion.
+- User-configurable automatic TP offsets.
+- Dynamic instrument discovery, addition, removal and subscriptions.
 - Alarm duplication.
 - Dedicated instrument detail screen.
 - In-app alarm volume and dedicated sound testing controls.
@@ -512,13 +574,20 @@ The following features are excluded from v0.2.0:
 
 The application shall be tested for:
 
-- Alarm creation and editing.
+- Alarm creation from Alarms and tap-to-edit from Home and Alarms.
+- Edit-and-save reactivation, including triggered and inactive alarms.
+- Form deletion confirmation and cancellation; bidirectional swipe deletion
+  without confirmation, incomplete swipes, and persisted removal.
+- Matching form action dimensions and immediate navigation.
 - Newest-first ordering and position preservation.
 - Instrument navigation and filter reset.
 - Automatic direction calculation.
 - Alarm activation and deactivation.
 - Alarm deletion and persistence.
-- Independent IN and TP behavior.
+- Independent IN and TP records and fixed-offset TP generation on IN trigger.
+- All four instrument directions, programmed target reference, next-tick
+  evaluation, duplicate prevention, rearming, invalid TP targets and persistence.
+- Triggered session accent for IN and TP in both themes.
 - Independent sound configuration.
 - Simultaneous alarm triggering.
 - Global sound stopping.
@@ -531,6 +600,8 @@ The application shall be tested for:
 - Battery optimization handling.
 - Extended monitoring stability.
 - Migration of existing alarms.
+
+See the roadmap for developer-reported results and remaining release checks.
 
 ## 12. Implementation Considerations
 
@@ -550,7 +621,7 @@ capabilities until physical-device testing is completed.
 
 ## 13. Phase 8 Implementation Status
 
-The approved requirements remain unchanged. The Compose interface
+Historical milestone (before Phases 9 and 10). The Compose interface
 now uses live service data through AppUiState and AppViewModel.
 Alarm management, navigation, theme persistence, native sound
 selection and battery settings access have been integrated.
@@ -568,10 +639,44 @@ consume them. The connection warning preference is persisted but
 not yet applied to the service; this integration is deferred to Phase 9.
 
 The 82 automated tests passed in Phase 7; their Phase 8 rerun,
-post-cleanup build verification and Git closure remain unconfirmed.
+post-cleanup build verification were not separately confirmed at this
+milestone. Phase 8 Git closure was subsequently confirmed by the developer.
 
 ## 14. Phase 9 Implementation Status
 
 Phase 9 supersedes the interim limitations described in Section 13. Independent sound preferences are consumed by the service, with fallback playback and explicit failure handling. Connection warnings are applied after 120 seconds of unhealthy monitoring and repeat at 120-second intervals, without interrupting price alarms. Structured trigger records, simultaneous sessions, separate notifications and coordinated foreground/locked-screen presentation are implemented.
 
-The developer reported successful regression checks (84 expected automated tests: 48 unit, 17 storage and 19 settings), emulator and Pixel 8a lock-screen validation, and post-cleanup installation. Raw test reports were not supplied. Full-screen eligibility remains system-controlled. Extended endurance, reboot URI access and systematic Do Not Disturb testing remain Phase 10 work. Git closure is pending.
+The developer reported successful regression checks (84 expected automated tests: 48 unit, 17 storage and 19 settings), emulator and Pixel 8a lock-screen validation, and post-cleanup installation. Raw test reports were not supplied. Full-screen eligibility remains system-controlled. Extended endurance, reboot URI access and systematic Do Not Disturb testing remain outstanding validation items. Phase 9 Git closure was subsequently confirmed by the developer.
+
+## 15. Phase 10 UX Refinement Status
+
+The user-approved changes in Sections 3, 4, 6 and 9 are implemented
+in the feature/ux-refinement source snapshot reviewed for consolidation
+(40.0.7, 2026-12-16). They supersede the earlier Home creation action,
+context menu, edit-state preservation, universal deletion confirmation,
+manual-only TP creation and uniform red/rose alarm presentation.
+
+The developer reported these successful regression rounds:
+
+| Validation round | Automated | Emulator | Pixel 8a |
+|---|---:|---:|---:|
+| 40.0.6 — Full regression | 100/100 | 27/27 | 16/16 |
+| 40.0.6.1.4 — Final UX regression | 100/100 | 20/20 | 12/12 |
+
+The automated suite comprises 64 project JVM tests, 17 storage
+instrumentation tests and 19 settings instrumentation tests (excluding
+example tests). The final round totals 132/132 reported checks;
+the earlier round is separate, not an additional unique test count.
+Source inspection confirms these project test counts and the relevant
+UX/domain implementations. Test executions were reported by the developer;
+raw reports were not supplied for independent verification.
+
+The developer also reported stable practical daily use. This does not
+constitute controlled overnight or extended endurance testing, battery
+measurement, systematic Do Not Disturb testing, or custom URI access
+after reboot. The roadmap retains these items for release assessment.
+
+Consolidation, feature-branch commit/push and integration into develop
+remain pending. v1.0.0 is the planned stable release, not an issued
+version. Dynamic support for additional Deriv instruments is a future
+enhancement only.

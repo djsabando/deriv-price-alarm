@@ -90,11 +90,7 @@ private fun HomePreviewContent() {
 
         onInstrumentClick = {},
 
-        onCreateAlarm = {},
-
         onEditAlarm = {},
-
-        onViewAllAlarms = {},
 
         onDeleteAlarm = { id ->
 
@@ -102,6 +98,8 @@ private fun HomePreviewContent() {
                 it.id == id
             }
         },
+
+        onViewAllAlarms = {},
 
         onAlarmActiveChange = { id, enabled ->
 

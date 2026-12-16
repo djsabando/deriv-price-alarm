@@ -1,14 +1,13 @@
-
 # Deriv Price Alarm — UI/UX Design Specification
 
 | Property | Value |
 |---|---|
 | Project | Deriv Price Alarm |
-| Target version | v0.2.0 |
+| Target version | v1.0.0 (planned stable release) |
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
 | Default theme | Dark Mode |
-| Status | Phase 9 visual implementation validated; Git closure pending |
+| Status | Phase 10 UX refinements implemented and developer-validated; consolidation pending |
 
 ## 1. Design Philosophy
 
@@ -40,7 +39,7 @@ tool, not a trading or technical analysis platform.
 | Primary Accent | #60A5FA | Selected navigation and IN labels |
 | Success | #34D399 | Healthy status and ascending direction |
 | Danger | #FB7185 | Descending direction and alerts |
-| Error | #DC2626 | Stop alarm and destructive actions |
+| Error | #DC2626 | Destructive-action design reference; runtime alarm actions use semantic accents |
 | Text Primary | #FFFFFF | Main text |
 | Text Secondary | #94A3B8 | Supporting text |
 | Text Muted | #64748B | Inactive information |
@@ -53,8 +52,8 @@ tool, not a trading or technical analysis platform.
 | Take Profit Background | #123B32 | TP label background |
 | Active Switch | #2563EB | Checked switches |
 | Inactive Switch | #94A3B8 | Unchecked thumb and border |
-| Triggered Background | #351B29 | Triggered alarm indicator |
-| Triggered Icon Background | #502337 | Triggered alarm icon |
+| Triggered Background | #351B29 | Historical IN indicator design reference |
+| Triggered Icon Background | #502337 | Historical IN icon design reference |
 
 ### 2.2. Light Mode Color Palette
 
@@ -66,7 +65,7 @@ tool, not a trading or technical analysis platform.
 | Primary Accent | #2563EB | Selected navigation and IN labels |
 | Success | #15803D | Healthy status and ascending direction |
 | Danger | #E11D48 | Descending direction and alerts |
-| Error | #DC2626 | Stop alarm and destructive actions |
+| Error | #DC2626 | Destructive-action design reference; runtime alarm actions use semantic accents |
 | Text Primary | #0F172A | Main text |
 | Text Secondary | #64748B | Supporting text |
 | Text Supporting | #475569 | Secondary headings |
@@ -78,8 +77,8 @@ tool, not a trading or technical analysis platform.
 | Take Profit Background | #DCFCE7 | TP label background |
 | Active Switch | #2563EB | Checked switches |
 | Inactive Switch | #64748B | Unchecked thumb and border |
-| Triggered Background | #FFE4E6 | Triggered alarm indicator |
-| Triggered Icon Background | #FECDD3 | Triggered alarm icon |
+| Triggered Background | #FFE4E6 | Historical IN indicator design reference |
+| Triggered Icon Background | #FECDD3 | Historical IN icon design reference |
 
 ### 2.3. Semantic Colors
 
@@ -89,8 +88,10 @@ the application.
 - Blue: primary actions and IN alarm identification.
 - Green: healthy monitoring, TP identification,
   active alarm counts and ascending price conditions.
-- Rose: descending price conditions and triggered status.
-- Red: stop alarm actions and destructive operations.
+- Rose/danger: descending conditions, triggered card status, destructive
+  operations and IN session presentation.
+- Green/success: TP session indicator, title and global stop action.
+- Amber: audio failure and warning feedback (unchanged).
 - Gray: inactive states and secondary information.
 
 Color shall not be the only indicator of an alarm's
@@ -171,7 +172,6 @@ Icons shall follow a consistent outlined visual style.
 | New alarm | Plus |
 | Edit | Pencil |
 | Delete | Trash |
-| Context menu | Vertical ellipsis |
 | IN | Entry |
 | TP | Target |
 | Dark mode | Moon |
@@ -236,9 +236,8 @@ Secondary destinations:
 ### 4.1. Navigation Flow
 
 Home
-  -> Alarms (instrument filter applied)
-  -> New Alarm
-  -> Edit Alarm
+  -> Alarms (instrument filter applied or View All)
+  -> Edit Alarm (tap an alarm card)
   -> Settings
 
 Alarms
@@ -260,6 +259,11 @@ Alarms and Settings. Secondary forms and sound selection
 provide back navigation. Selecting the Alarms tab or View All
 resets both filters.
 
+AppNavHost uses EnterTransition.None and ExitTransition.None for
+enter, exit, pop-enter and pop-exit. Navigation changes destinations
+without the Compose navigation fade or slide transitions; Android
+system animations and component-level gestures remain unaffected.
+
 ## 5. Home Screen
 
 ### 5.1. Purpose
@@ -278,8 +282,7 @@ in vertical order:
 4. Instrument cards in a 2x2 grid.
 5. My Alarms section.
 6. Alarm cards.
-7. New Alarm button.
-8. Bottom navigation bar.
+7. Bottom navigation bar.
 
 ### 5.3. Header
 
@@ -345,16 +348,15 @@ Each card shall support:
 - Alarm type identification.
 - Target price presentation.
 - Activation and deactivation.
-- Editing.
-- Deletion.
+- Editing by tapping the card.
+- Immediate deletion by swiping either direction.
 
-### 5.7. New Alarm Button
+### 5.7. Alarm Creation Access
 
-A full-width blue primary button shall display:
-
-+ Nueva alarma
-
-Selecting it shall open the alarm creation form.
+Home no longer contains a New Alarm button or a create shortcut.
+New alarms are created from the Alarms screen, including when
+opened from an instrument card on Home. This keeps the overview
+focused on prices and existing alarms.
 
 ## 6. Alarm Card Component
 
@@ -369,7 +371,9 @@ From left to right:
 - IN or TP label.
 - Target price and comparison operator.
 - Activation switch.
-- Context menu.
+
+The card itself is the edit target; the switch remains a separate
+interactive control. No vertical ellipsis or action row is present.
 
 ### 6.2. Alarm Type Labels
 
@@ -407,21 +411,24 @@ reactivated. Status labels distinguish Activa, Desactivada and
 Disparada; triggered status uses the rose accent. An unchecked
 switch shall not resemble a disabled control.
 
-### 6.5. Context Menu
+### 6.5. Tap-to-Edit and Swipe-to-Delete
 
-The vertical ellipsis shall expand an inline action row with a
-divider and exactly two actions (no popup menu):
+Tapping an alarm card opens its Edit Alarm screen directly. Tapping
+the activation switch toggles the alarm without opening the form.
 
-- Editar.
-- Eliminar.
+The shared AlarmCard uses Material 3 SwipeToDismissBox to support
+deletion on Home and Alarms in both horizontal directions. During
+a swipe, a rounded danger-colored background reveals a trash icon
+on the exposed side. The positional threshold is 50% of the card's
+width; Material 3 gesture/velocity behavior also applies.
 
-Edit shall use a pencil icon and blue accent.
+A swipe that settles in either dismissed state immediately removes
+the alarm without confirmation. An incomplete gesture returns the
+card to its resting position. No undo action has been specified.
+Form-based deletion still requires confirmation.
 
-Delete shall use a trash icon and a destructive accent.
-
-Deletion shall require confirmation.
-
-Alarm duplication shall not be included.
+The three-dot menu and inline Edit/Delete actions are removed.
+Alarm duplication remains outside scope.
 
 ## 7. New Alarm and Edit Alarm Screens
 
@@ -434,7 +441,7 @@ The form shall contain:
 3. Alarm type selection.
 4. Target price input.
 5. Automatic direction card.
-6. Primary confirmation button.
+6. Form action row (creation or editing mode).
 
 ### 7.2. Instrument Selection
 
@@ -488,28 +495,40 @@ instrument or alarm type changes.
 
 The user shall not manually select the direction.
 
-### 7.6. Primary Action
+### 7.6. Form Actions
 
 Creation mode:
 
 - Title: Nueva alarma.
-- Button: Crear alarma.
+- One full-width primary button: Crear alarma.
 
 Editing mode:
 
 - Title: Editar alarma.
-- Button: Guardar cambios.
+- Left action: outlined Eliminar button with trash icon and danger-colored border and text.
+- Right action: filled primary Guardar button.
 
-Editing shall reuse the same form and preload
-the existing alarm values.
+The two editing actions share a row, equal weight (1f), minimum
+height of 52dp (AppDimensions.ButtonHeight), MaterialTheme.shapes.small
+and MaterialTheme.typography.labelLarge. Both align vertically with
+consistent spacing. The primary action remains disabled for invalid
+prices.
+
+Editing reuses the same form with existing values preloaded. Saving
+activates the alarm and clears its triggered status while preserving
+its ID and list position. The Eliminar action opens an explicit
+confirmation dialog; cancelling it leaves the alarm unchanged.
+Leaving the form without saving preserves the original alarm.
 
 ### 7.7. Validation Feedback
 
 Invalid prices shall display clear validation feedback.
 
-If the current price already satisfies the selected
-condition, the interface should warn the user that
-the alarm may trigger immediately.
+If the current price already satisfies the selected condition,
+the form displays an amber warning and requests confirmation when
+the user attempts to save. Continuing saves the alarm; cancelling
+preserves the unsaved form state. Triggering can occur on the next
+received quotation.
 
 ## 8. Alarm Management Screen
 
@@ -520,26 +539,28 @@ Provide centralized management of all configured alarms.
 ### 8.2. Layout
 
 1. Screen header.
-2. New alarm shortcut.
-3. Summary counters.
-4. Instrument filter.
-5. Status filters.
-6. Filtered alarm count.
-7. Alarm list.
-8. New Alarm button.
-9. Bottom navigation bar.
+2. Summary counters.
+3. Instrument filter.
+4. Status filters.
+5. Filtered alarm count.
+6. Alarm list.
+7. Fixed bottom New Alarm button.
+8. Bottom navigation bar.
 
 ### 8.3. Header
 
 Title:
 
-Alarmas
+Mis alarmas
 
 Subtitle:
 
-Administra tus alertas de precio
+Gestiona tus alertas de precio
 
-A blue plus button shall appear on the right.
+The fixed bottom primary action is labeled Nueva alarma and
+includes a plus icon. No separate header plus shortcut is present.
+When the screen was opened from a Home instrument card, the
+initial instrument is passed to the creation form.
 
 ### 8.4. Summary Counters
 
@@ -576,6 +597,9 @@ Instrument and status filters shall work together.
 
 A clear action shall reset both filters. New alarms appear first
 without reordering existing alarms on edit or activation changes.
+Automatically generated TP alarms appear first and use the same
+TP badge, price, status, toggle, edit and swipe actions as any
+other TP.
 
 ### 8.7. Empty State
 
@@ -696,19 +720,21 @@ during nighttime monitoring.
 
 ### 11.3. Alarm Indicator
 
-The active alarm indicator shall contain:
+The session indicator, ringing bell icon and title use a common
+semantic accent, selected from the first triggered alarm's type.
 
-- Large circular background.
-- Ringing bell icon.
-- Rose accent.
+| Session type | Accent | Dark theme | Light theme |
+|---|---|---|---|
+| IN | Danger (rose/red) | #FB7185 | #E11D48 |
+| TP | Success (green) | #34D399 | #15803D |
 
-Title:
+The circular background uses the session accent at 12% opacity.
+Title: ¡Alarma activada!
 
-¡Alarma disparada!
-
-Subtitle:
-
-Precio objetivo alcanzado
+The supporting text shows the number of triggered alarms and
+the current audio state. Audio failure warnings remain amber;
+monitoring status retains its own semantic colors. Card labels
+continue to identify each individual alarm's type.
 
 ### 11.4. Triggered Alarm Information Card
 
@@ -735,13 +761,16 @@ information cards within the same alarm session.
 Newly triggered alarms shall be added to the
 existing presentation.
 
-The first triggered alarm's sound shall continue.
+The first triggered alarm's sound and session accent shall continue.
+No additional mixed IN/TP session styling or policy is required.
 
 Sounds shall not overlap.
 
 ### 11.6. Global Stop Button
 
-A prominent full-width red button shall display:
+A prominent full-width button shall use the same session accent
+as the header: danger/rose-red for IN and success/green for TP.
+It shall display:
 
 Detener alarma
 
@@ -824,7 +853,7 @@ The following reusable components are proposed:
 | Component | Responsibility |
 |---|---|
 | InstrumentCard | Instrument price summary |
-| AlarmCard | Alarm presentation and actions |
+| AlarmCard | Alarm presentation, tap-to-edit, toggle and bidirectional swipe deletion |
 | AlarmTypeBadge | IN and TP identification |
 | MarketIcon | Instrument family identification |
 | ConnectionStatusCard | Global monitoring health |
@@ -837,7 +866,7 @@ The following reusable components are proposed:
 | AppBottomBar | Primary navigation |
 | TriggeredAlarmCard | Trigger event information |
 | EmptyState | Empty lists and filtered results |
-| ConfirmationDialog | Destructive action confirmation |
+| ConfirmationDialog | Form deletion and immediate-trigger confirmation; not swipe deletion |
 
 Components shall receive their data and event callbacks
 through parameters.
@@ -938,14 +967,18 @@ Previews should include:
 - Disconnected state.
 - Empty alarm lists.
 - Multiple triggered alarms.
+- Separate IN and TP triggered screen previews in both themes.
+- Alarm creation and editing actions in both themes.
 
 Preview data shall be fictional and shall not
 connect to the live monitoring service.
 
 Phase 7 screens were validated with simulated state. Phase 8
 connected the primary screens to live service data; the developer
-reported successful functional validation. Final triggered alarm
-presentation remains pending.
+reported successful functional validation. Phase 9 implemented final
+triggered alarm presentation and Phase 10 refined the session accent
+and alarm-management interactions. The developer reported successful
+visual and interaction regression on the emulator and Pixel 8a.
 
 Final visual validation shall be performed using
 the Android emulator and a physical device.
@@ -958,7 +991,10 @@ The following constraints shall be preserved:
 - Four instruments arranged in a 2x2 grid.
 - Consistent IN and TP identification.
 - Automatic alarm direction.
-- Independent IN and TP alarms.
+- Independent IN and TP alarm records, including generated TP alerts.
+- Fixed automatic TP generation on IN trigger; no trading execution.
+- No Home creation button; direct edit and bidirectional swipe deletion.
+- No application navigation fade or slide transitions.
 - One global stop sound action.
 - No overlapping alarm sounds.
 - Theme switch located exclusively in Settings.
@@ -972,8 +1008,9 @@ reference for screen composition and appearance.
 
 ## 18. Phase 8 Implementation Notes
 
-The launcher identity retains the name Deriv Price Alarm and uses
-a dark clock-and-chart icon with blue, green and rose accents.
+Historical Phase 8 milestone: the launcher identity retained the
+name Deriv Price Alarm and used a dark clock-and-chart icon with
+blue, green and rose accents. The Phase 9 icon below supersedes it.
 Adaptive and monochrome resources were introduced; themed icon
 and older-device compatibility checks remain pending.
 
@@ -986,3 +1023,30 @@ with build metadata before release.
 The launcher name remains Deriv Price Alarm. The final minimalist icon uses a flat dark background (#0B111C), blue clock outline (#60A5FA) and green market trend (#34D399). Adaptive foreground and background XML resources and a monochrome variant are retained. The foreground uses a 0.62 scale within the 108-unit viewport. Legacy launcher WebP resources were removed during cleanup; the developer reported successful installation.
 
 TriggeredAlarmCard and TriggeredAlarmScreen are now live components. The provisional navigation destination and PlaceholderScreen were removed. Separate monitoring and alarm notifications coexist; the latter exposes the global stop action. The provisional Settings version label remains a release preparation item.
+
+## 20. Phase 10 UX Refinement Notes
+
+The approved UX changes have been implemented in the
+feature/ux-refinement snapshot consolidated on 2026-12-16.
+
+| Surface | Final behavior |
+|---|---|
+| Home | Existing alarm overview; no create button |
+| AlarmCard | Tap to edit; outlined inactive switch remains interactive; swipe in either direction to delete |
+| Edit Alarm | Equal-sized Eliminar and Guardar actions; save reactivates; form delete asks for confirmation |
+| Alarm list | New alarms, including generated TP, appear first |
+| Triggered Alarm | IN danger accent or TP success accent, based on first trigger |
+| Navigation | No application NavHost enter/exit or pop transitions |
+
+Automatic TP alarms require no new screen, setting or badge.
+They appear as ordinary active TP alarms for the same instrument.
+No special handling of mixed alarm sessions is introduced.
+
+The developer reported successful full regression (27/27 emulator,
+16/16 Pixel 8a) and subsequent focused UX regression (20/20 emulator,
+12/12 Pixel 8a); both accompanied by 100/100 automated checks. These
+are reported results, not independently rerun for this document review.
+
+A configurable instrument grid with an add action and Deriv catalog
+selection is a future design concept. The current release retains the
+four fixed instruments and does not display an add-instrument control.

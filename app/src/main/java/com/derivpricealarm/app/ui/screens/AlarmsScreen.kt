@@ -13,11 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,10 +56,6 @@ fun AlarmsScreen(
         initialMarket?.symbol
     ) {
         mutableStateOf("Todos")
-    }
-
-    var alarmToDeleteId by rememberSaveable {
-        mutableStateOf<String?>(null)
     }
 
     val marketOptions = listOf("Todos") +
@@ -115,10 +109,6 @@ fun AlarmsScreen(
         }
 
         marketMatches && statusMatches
-    }
-
-    val alarmToDelete = alarms.find {
-        it.id == alarmToDeleteId
     }
 
     Column(
@@ -366,7 +356,7 @@ fun AlarmsScreen(
 
                         onDelete = {
 
-                            alarmToDeleteId = alarm.id
+                            onDeleteAlarm(alarm.id)
                         }
                     )
                 }
@@ -400,72 +390,5 @@ fun AlarmsScreen(
                 )
             )
         }
-    }
-
-    // DELETE CONFIRMATION
-
-    if (alarmToDelete != null) {
-
-        AlertDialog(
-
-            onDismissRequest = {
-                alarmToDeleteId = null
-            },
-
-            title = {
-                Text("Eliminar alarma")
-            },
-
-            text = {
-
-                val market = MarketSymbol.fromSymbol(
-                    alarmToDelete.symbol
-                )
-
-                Text(
-                    "¿Deseas eliminar la alarma " +
-                            "${alarmToDelete.alarmType.name} de " +
-                            "${market?.displayName ?: alarmToDelete.symbol}?"
-                )
-            },
-
-            confirmButton = {
-
-                TextButton(
-
-                    onClick = {
-
-                        val id = alarmToDelete.id
-
-                        alarmToDeleteId = null
-
-                        onDeleteAlarm(id)
-                    }
-
-                ) {
-
-                    Text(
-                        text = "Eliminar",
-
-                        color =
-                            DerivTheme.colors.danger
-                    )
-                }
-            },
-
-            dismissButton = {
-
-                TextButton(
-
-                    onClick = {
-                        alarmToDeleteId = null
-                    }
-
-                ) {
-
-                    Text("Cancelar")
-                }
-            }
-        )
     }
 }

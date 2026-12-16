@@ -34,6 +34,8 @@ import com.derivpricealarm.app.ui.screens.SettingsScreen
 import com.derivpricealarm.app.ui.screens.SoundSettingsScreen
 import com.derivpricealarm.app.ui.state.AppUiState
 import com.derivpricealarm.app.ui.viewmodel.AppViewModel
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 
 @Composable
 fun LiveAppNavHost(
@@ -81,7 +83,23 @@ fun LiveAppNavHost(
     NavHost(
         navController = navController,
         startDestination = AppRoute.Home.route,
-        modifier = modifier
+        modifier = modifier,
+
+        enterTransition = {
+            EnterTransition.None
+        },
+
+        exitTransition = {
+            ExitTransition.None
+        },
+
+        popEnterTransition = {
+            EnterTransition.None
+        },
+
+        popExitTransition = {
+            ExitTransition.None
+        }
     ) {
 
         // HOME
@@ -108,19 +126,16 @@ fun LiveAppNavHost(
                     )
                 },
 
-                onCreateAlarm = {
-                    navController.navigate(
-                        AppRoute.CreateAlarm.createRoute()
-                    )
-                },
-
                 onEditAlarm = { id ->
                     navController.navigate(
                         AppRoute.EditAlarm.createRoute(id)
                     )
                 },
 
-                onDeleteAlarm = viewModel::removeAlarm,
+                onDeleteAlarm = { id ->
+
+                    viewModel.removeAlarm(id)
+                },
 
                 onAlarmActiveChange =
                     viewModel::setAlarmActive,
@@ -171,7 +186,10 @@ fun LiveAppNavHost(
                     )
                 },
 
-                onDeleteAlarm = viewModel::removeAlarm,
+                onDeleteAlarm = { id ->
+
+                    viewModel.removeAlarm(id)
+                },
 
                 onAlarmActiveChange =
                     viewModel::setAlarmActive
@@ -242,6 +260,10 @@ fun LiveAppNavHost(
                 AlarmFormScreen(
                     prices = appState.prices,
                     existingAlarm = alarm,
+
+                    onDelete = {
+                        viewModel.removeAlarm(alarm.id)
+                    },
 
                     onSave = { market, type, price ->
 
