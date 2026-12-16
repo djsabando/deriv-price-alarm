@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,11 +18,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAlert
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,7 +55,8 @@ fun AlarmFormScreen(
     onSave: (MarketSymbol, AlarmType, Double) -> Unit,
     modifier: Modifier = Modifier,
     initialMarket: MarketSymbol? = null,
-    existingAlarm: PriceAlarm? = null
+    existingAlarm: PriceAlarm? = null,
+    onDelete: (() -> Unit)? = null
 ) {
     val isEditing = existingAlarm != null
 
@@ -123,11 +128,11 @@ fun AlarmFormScreen(
                     currentPrice <= targetPrice
                 }
 
-    val willBeActive = existingAlarm?.let {
-        it.isActive && !it.isTriggered
-    } ?: true
-
     var showConfirmation by remember {
+        mutableStateOf(false)
+    }
+
+    var showDeleteConfirmation by remember {
         mutableStateOf(false)
     }
 
@@ -285,7 +290,7 @@ fun AlarmFormScreen(
 
             // IMMEDIATE TRIGGER WARNING
 
-            if (conditionReached && willBeActive) {
+            if (conditionReached) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(
                         AppDimensions.SpaceSmall
@@ -311,34 +316,130 @@ fun AlarmFormScreen(
             }
         }
 
-        // SAVE BUTTON
 
-        PrimaryButton(
-            text = if (isEditing) {
-                "Guardar cambios"
-            } else {
-                "Crear alarma"
-            },
-            enabled = isValidPrice,
-            onClick = {
-                if (isValidPrice && targetPrice != null) {
-                    if (conditionReached && willBeActive) {
-                        showConfirmation = true
-                    } else {
-                        onSave(
-                            market,
-                            selectedType,
-                            targetPrice
+        // FORM ACTIONS
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = AppDimensions.ScreenPadding,
+                    vertical = AppDimensions.SpaceMedium
+                ),
+            horizontalArrangement = Arrangement.spacedBy(
+                AppDimensions.SpaceSmall
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            if (isEditing && onDelete != null) {
+
+                OutlinedButton(
+                    onClick = {
+                        showDeleteConfirmation = true
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(
+                            min = AppDimensions.ButtonHeight
+                        ),
+
+                    shape = MaterialTheme.shapes.small,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = DerivTheme.colors.danger
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        DerivTheme.colors.danger
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DeleteOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(
+                            AppDimensions.IconSmall
                         )
+                    )
+
+                    Text(
+                        text = "Eliminar",
+
+                        style = MaterialTheme.typography.labelLarge,
+
+                        modifier = Modifier.padding(
+                            start = AppDimensions.SpaceXSmall
+                        )
+                    )
+                }
+            }
+
+            PrimaryButton(
+                text = if (isEditing) {
+                    "Guardar"
+                } else {
+                    "Crear alarma"
+                },
+                enabled = isValidPrice,
+                onClick = {
+                    if (isValidPrice && targetPrice != null) {
+                        if (conditionReached) {
+                            showConfirmation = true
+                        } else {
+                            onSave(
+                                market,
+                                selectedType,
+                                targetPrice
+                            )
+                        }
                     }
+                },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+
+    // DELETE CONFIRMATION
+
+    if (showDeleteConfirmation) {
+
+        AlertDialog(
+            onDismissRequest = {
+                showDeleteConfirmation = false
+            },
+            title = {
+                Text("Eliminar alarma")
+            },
+            text = {
+                Text(
+                    "¿Estás seguro de que deseas eliminar " +
+                            "esta alarma? Esta acción no se puede deshacer."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirmation = false
+                        onDelete?.invoke()
+                    }
+                ) {
+                    Text(
+                        text = "Eliminar",
+                        color = DerivTheme.colors.danger
+                    )
                 }
             },
-            modifier = Modifier.padding(
-                horizontal = AppDimensions.ScreenPadding,
-                vertical = AppDimensions.SpaceMedium
-            )
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirmation = false
+                    }
+                ) {
+                    Text("Cancelar")
+                }
+            }
         )
     }
+
 
     // IMMEDIATE TRIGGER CONFIRMATION
 

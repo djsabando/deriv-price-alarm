@@ -10,7 +10,9 @@ class PriceAlarmController(
 
 ) {
 
-
+    private companion object {
+        const val AUTO_TP_OFFSET = 10.0
+    }
     private val alarms =
         storage.loadAlarms().toMutableList()
 
@@ -58,7 +60,11 @@ class PriceAlarmController(
 
             targetPrice = targetPrice,
 
-            alarmType = alarmType
+            alarmType = alarmType,
+
+            isActive = true,
+
+            isTriggered = false
         )
 
         alarms[index] = updatedAlarm
@@ -111,6 +117,42 @@ class PriceAlarmController(
         saveAlarms()
     }
 
+    private fun createAutomaticTp(
+        entryAlarm: PriceAlarm
+    ): PriceAlarm? {
+
+        if (entryAlarm.alarmType != AlarmType.IN) {
+            return null
+        }
+
+        val market =
+            MarketSymbol.fromSymbol(entryAlarm.symbol)
+                ?: return null
+
+        val targetPrice = when (market) {
+
+            MarketSymbol.BOOM_1000,
+            MarketSymbol.BOOM_900 ->
+                entryAlarm.targetPrice + AUTO_TP_OFFSET
+
+            MarketSymbol.CRASH_900,
+            MarketSymbol.CRASH_600 ->
+                entryAlarm.targetPrice - AUTO_TP_OFFSET
+        }
+
+        if (!targetPrice.isFinite() || targetPrice <= 0) {
+            return null
+        }
+
+        return PriceAlarm(
+            symbol = entryAlarm.symbol,
+            targetPrice = targetPrice,
+            alarmType = AlarmType.TP,
+            isActive = true,
+            isTriggered = false
+        )
+    }
+
     fun processPrice(
         symbol: String,
         price: Double
@@ -130,12 +172,22 @@ class PriceAlarmController(
             return
         }
 
+        val automaticTpAlarms =
+            mutableListOf<PriceAlarm>()
+
         triggeredAlarms.forEach { alarm ->
 
             alarm.isTriggered = true
 
             alarm.isActive = false
+
+            createAutomaticTp(alarm)?.let { tpAlarm ->
+
+                automaticTpAlarms.add(tpAlarm)
+            }
         }
+
+        alarms.addAll(0, automaticTpAlarms)
 
         saveAlarms()
 

@@ -34,6 +34,15 @@ private fun AlarmFormPreviewContent(
         prices = prices,
         initialMarket = initialMarket,
         existingAlarm = existingAlarm,
+
+        onDelete = if (existingAlarm != null) {
+            {
+                savedMessage = "Eliminación simulada"
+            }
+        } else {
+            null
+        },
+
         onSave = { market, type, price ->
 
             savedMessage =

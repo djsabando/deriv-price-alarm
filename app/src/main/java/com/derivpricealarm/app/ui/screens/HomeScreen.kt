@@ -9,24 +9,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.derivpricealarm.app.MarketSymbol
@@ -35,7 +26,6 @@ import com.derivpricealarm.app.ui.components.AlarmCard
 import com.derivpricealarm.app.ui.components.ConnectionStatusCard
 import com.derivpricealarm.app.ui.components.EmptyState
 import com.derivpricealarm.app.ui.components.InstrumentCard
-import com.derivpricealarm.app.ui.components.PrimaryButton
 import com.derivpricealarm.app.ui.components.SectionHeader
 import com.derivpricealarm.app.ui.theme.AppDimensions
 import com.derivpricealarm.app.ui.theme.DerivTheme
@@ -53,8 +43,6 @@ fun HomeScreen(
 
     onInstrumentClick: (MarketSymbol) -> Unit,
 
-    onCreateAlarm: () -> Unit,
-
     onEditAlarm: (String) -> Unit,
 
     onDeleteAlarm: (String) -> Unit,
@@ -67,21 +55,12 @@ fun HomeScreen(
 
 ) {
 
-    var alarmToDeleteId by remember {
-        mutableStateOf<String?>(null)
-    }
-
     val markets = MarketSymbol.entries
 
     val activeAlarmCounts = alarms
         .filter { it.isActive && !it.isTriggered }
         .groupingBy { it.symbol }
         .eachCount()
-
-    val alarmToDelete = alarms.find {
-        it.id == alarmToDeleteId
-    }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -247,8 +226,8 @@ fun HomeScreen(
                         title = "No tienes alarmas",
 
                         description =
-                            "Crea tu primera alarma para " +
-                                    "monitorear un precio objetivo."
+                            "Ve a la sección Alarmas para " +
+                                    "crear tu primera alarma."
                     )
                 }
 
@@ -281,105 +260,11 @@ fun HomeScreen(
 
                         onDelete = {
 
-                            alarmToDeleteId = alarm.id
+                            onDeleteAlarm(alarm.id)
                         }
                     )
                 }
             }
         }
-
-        // FIXED CREATE ALARM BUTTON
-
-        Surface(
-
-            color = MaterialTheme.colorScheme.background
-
-        ) {
-
-            PrimaryButton(
-
-                text = "Nueva alarma",
-
-                icon = Icons.Default.Add,
-
-                onClick = onCreateAlarm,
-
-                modifier = Modifier.padding(
-
-                    horizontal =
-                        AppDimensions.ScreenPadding,
-
-                    vertical =
-                        AppDimensions.SpaceMedium
-                )
-            )
-        }
-    }
-
-    // DELETE CONFIRMATION
-
-    if (alarmToDelete != null) {
-
-        AlertDialog(
-
-            onDismissRequest = {
-                alarmToDeleteId = null
-            },
-
-            title = {
-                Text("Eliminar alarma")
-            },
-
-            text = {
-
-                val market = MarketSymbol.fromSymbol(
-                    alarmToDelete.symbol
-                )
-
-                Text(
-                    "¿Deseas eliminar la alarma " +
-                            "${alarmToDelete.alarmType.name} de " +
-                            "${market?.displayName ?: alarmToDelete.symbol}?"
-                )
-            },
-
-            confirmButton = {
-
-                TextButton(
-
-                    onClick = {
-
-                        val id = alarmToDelete.id
-
-                        alarmToDeleteId = null
-
-                        onDeleteAlarm(id)
-                    }
-
-                ) {
-
-                    Text(
-
-                        text = "Eliminar",
-
-                        color = DerivTheme.colors.danger
-                    )
-                }
-            },
-
-            dismissButton = {
-
-                TextButton(
-
-                    onClick = {
-                        alarmToDeleteId = null
-                    }
-
-                ) {
-
-                    Text("Cancelar")
-                }
-            }
-        )
     }
 }

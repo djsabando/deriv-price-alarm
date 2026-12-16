@@ -38,6 +38,7 @@ import com.derivpricealarm.app.ui.components.TriggeredAlarmCard
 import com.derivpricealarm.app.ui.theme.AppDimensions
 import com.derivpricealarm.app.ui.theme.DerivPriceAlarmTheme
 import com.derivpricealarm.app.ui.theme.DerivTheme
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun TriggeredAlarmScreen(
@@ -48,6 +49,21 @@ fun TriggeredAlarmScreen(
     onStopAlarm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    val isTakeProfit =
+        triggeredAlarms.firstOrNull()?.alarmType == AlarmType.TP
+
+    val alarmColor = if (isTakeProfit) {
+        DerivTheme.colors.success
+    } else {
+        DerivTheme.colors.danger
+    }
+
+    val alarmContentColor = if (isTakeProfit) {
+        MaterialTheme.colorScheme.onSecondary
+    } else {
+        MaterialTheme.colorScheme.onError
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -82,7 +98,8 @@ fun TriggeredAlarmScreen(
                     TriggeredAlarmHeader(
                         alarmCount = triggeredAlarms.size,
                         isAlarmSoundPlaying = isAlarmSoundPlaying,
-                        hasAlarmAudioFailed = hasAlarmAudioFailed
+                        hasAlarmAudioFailed = hasAlarmAudioFailed,
+                        alarmColor = alarmColor
                     )
                 }
 
@@ -125,11 +142,8 @@ fun TriggeredAlarmScreen(
                 shape = MaterialTheme.shapes.small,
 
                 colors = ButtonDefaults.buttonColors(
-                    containerColor =
-                        MaterialTheme.colorScheme.error,
-
-                    contentColor =
-                        MaterialTheme.colorScheme.onError
+                    containerColor = alarmColor,
+                    contentColor = alarmContentColor
                 )
             ) {
 
@@ -175,7 +189,8 @@ fun TriggeredAlarmScreen(
 private fun TriggeredAlarmHeader(
     alarmCount: Int,
     isAlarmSoundPlaying: Boolean,
-    hasAlarmAudioFailed: Boolean
+    hasAlarmAudioFailed: Boolean,
+    alarmColor: Color
 ) {
 
     Column(
@@ -195,7 +210,7 @@ private fun TriggeredAlarmHeader(
         Surface(
             shape = CircleShape,
 
-            color = DerivTheme.colors.danger.copy(
+            color = alarmColor.copy(
                 alpha = 0.12f
             )
         ) {
@@ -213,7 +228,7 @@ private fun TriggeredAlarmHeader(
 
                     contentDescription = null,
 
-                    tint = DerivTheme.colors.danger,
+                    tint = alarmColor,
 
                     modifier = Modifier.size(
                         AppDimensions.IconXLarge
@@ -233,7 +248,7 @@ private fun TriggeredAlarmHeader(
 
             style = MaterialTheme.typography.headlineSmall,
 
-            color = DerivTheme.colors.danger,
+            color = alarmColor,
 
             textAlign = TextAlign.Center
         )
@@ -454,7 +469,8 @@ private fun TriggeredAlarmScreenFailurePreview() {
 @Composable
 private fun TriggeredAlarmScreenPreview(
     darkTheme: Boolean,
-    audioFailed: Boolean
+    audioFailed: Boolean,
+    alarmType: AlarmType = AlarmType.IN
 ) {
 
     DerivPriceAlarmTheme(
@@ -467,17 +483,19 @@ private fun TriggeredAlarmScreenPreview(
                 TriggeredAlarm(
                     alarmId = "preview-1",
                     market = MarketSymbol.BOOM_1000,
-                    alarmType = AlarmType.IN,
-                    targetPrice = 12450.000,
-                    detectedPrice = 12449.820
-                ),
+                    alarmType = alarmType,
 
-                TriggeredAlarm(
-                    alarmId = "preview-2",
-                    market = MarketSymbol.CRASH_900,
-                    alarmType = AlarmType.TP,
-                    targetPrice = 8320.000,
-                    detectedPrice = 8319.950
+                    targetPrice = if (alarmType == AlarmType.IN) {
+                        12450.000
+                    } else {
+                        12460.000
+                    },
+
+                    detectedPrice = if (alarmType == AlarmType.IN) {
+                        12449.820
+                    } else {
+                        12460.250
+                    }
                 )
             ),
 
@@ -490,5 +508,38 @@ private fun TriggeredAlarmScreenPreview(
             onStopAlarm = {}
         )
     }
+
+}
+
+@Preview(
+    name = "Triggered Alarm - TP Dark",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 800
+)
+@Composable
+private fun TriggeredAlarmScreenTpDarkPreview() {
+
+    TriggeredAlarmScreenPreview(
+        darkTheme = true,
+        audioFailed = false,
+        alarmType = AlarmType.TP
+    )
+}
+
+@Preview(
+    name = "Triggered Alarm - TP Light",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 800
+)
+@Composable
+private fun TriggeredAlarmScreenTpLightPreview() {
+
+    TriggeredAlarmScreenPreview(
+        darkTheme = false,
+        audioFailed = false,
+        alarmType = AlarmType.TP
+    )
 }
 

@@ -1,26 +1,27 @@
-
 # Deriv Price Alarm — Implementation Roadmap
 
 | Property | Value |
 |---|---|
 | Project | Deriv Price Alarm |
 | Baseline version | v0.1.0 |
-| Target version | v0.2.0 |
+| Target version | v1.0.0 (planned stable release) |
 | Development branch | develop |
 | Stable branch | main |
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
-| Status | Phase 9 implementation and regression validated; documentation and Git closure pending |
+| Status | Phase 10 UX refinement and regression validated by developer; consolidation and Git closure pending |
+| Current feature branch | feature/ux-refinement |
 
 ## 1. Objective
 
-The objective of v0.2.0 is to transform the existing
+The objective of the planned v1.0.0 release is to transform the existing
 functional application into a modern, maintainable,
 and user-friendly Android price monitoring application.
 
 The implementation shall preserve the monitoring
 reliability established in v0.1.0 while introducing
-the approved functional and visual improvements.
+the approved functional and visual improvements. The previous v0.2.0
+label was an intermediate development target, not the final release.
 
 ## 2. Reference Documents
 
@@ -90,7 +91,8 @@ implementation.
 - [ ] Overnight monitoring reliability.
 - [ ] Battery consumption measurement.
 - [ ] Do Not Disturb behavior.
-- [ ] Full-screen alarm presentation feasibility.
+- [x] Full-screen alarm presentation feasibility on emulator and Pixel 8a
+      (subsequently validated in Phase 9, subject to Android eligibility).
 
 ## 5. Phase 1 — Documentation
 
@@ -181,7 +183,8 @@ Additional classes may be introduced when justified.
 - Invalid prices are rejected.
 - Existing alarms preserve their triggering conditions.
 - Alarm editing does not create duplicate records.
-- IN and TP alarms remain independent.
+- IN and TP alarms remain independent records (automatic generation
+  of an independent TP was added later in Phase 10).
 - Existing monitoring and sound playback continue working.
 
 ## 7. Phase 3 — Preferences and Application Settings
@@ -205,8 +208,8 @@ Implement persistent application preferences.
 - [x] Implement connection warning preference.
 - [x] Implement observable settings state.
 - [x] Validate preference persistence.
-- [ ] Integrate connection warning preference with the monitoring
-      service (deferred to Phase 9).
+- [x] Integrate connection warning preference with the monitoring
+      service (completed in Phase 9).
 
 ### Proposed Default Preferences
 
@@ -214,12 +217,12 @@ Implement persistent application preferences.
 |---|---|
 | Application theme | Dark Mode |
 | Connection warning | Enabled |
-| IN sound | Bundled alarm sound |
-| TP sound | Distinct supported alarm tone |
+| IN sound | Android system default alarm tone |
+| TP sound | Android system default alarm tone |
 | Monitoring | Automatically started |
 
-The final default sounds shall be selected and tested
-during audio implementation.
+The defaults above reflect Phase 9 implementation; IN and TP can
+be assigned distinct custom tones. Bundled audio is fallback-only.
 
 ### Acceptance Criteria
 
@@ -297,9 +300,10 @@ by the approved screens.
 - [x] SettingsItem (implemented in Phase 7).
 - [x] SettingsSwitchItem (implemented in Phase 7).
 - [x] AppBottomBar (implemented in Phase 6).
-- [ ] TriggeredAlarmCard (deferred to Phase 9).
+- [x] TriggeredAlarmCard (completed in Phase 9).
 - [x] EmptyState.
-- [x] Deletion confirmation using Material 3 AlertDialog (Phase 7).
+- [x] Deletion confirmation using Material 3 AlertDialog (Phase 7;
+      retained for the edit form, not swipe deletion, in Phase 10).
 - [x] Dark Mode component previews.
 - [x] Light Mode component previews.
 
@@ -379,7 +383,8 @@ using reusable Compose components.
 - [x] Two-column instrument grid.
 - [x] Active alarm counters.
 - [x] My Alarms section.
-- [x] New alarm action.
+- [x] New alarm action (historical Phase 7 milestone; removed from
+      Home in Phase 10).
 - [x] Bottom navigation.
 - [x] Empty alarm state.
 - [x] Dark and Light Mode previews.
@@ -408,9 +413,9 @@ using reusable Compose components.
 - [x] Combined filtering.
 - [x] Alarm list.
 - [x] Activation switches.
-- [x] Edit action.
-- [x] Delete action.
-- [x] Deletion confirmation.
+- [x] Edit and delete contextual actions (historical Phase 7 milestone;
+      replaced by direct card edit and swipe deletion in Phase 10).
+- [x] Deletion confirmation (retained only on edit-form deletion in Phase 10).
 - [x] New alarm actions.
 - [x] Empty filtered state.
 
@@ -432,13 +437,15 @@ Price charts shall not be implemented.
 - [x] Connection warning switch.
 - [x] Battery optimization status.
 - [x] Application information.
-- [x] Installed version display.
+- [x] Provisional version display (actual build metadata alignment
+      remains a release preparation item).
 
 ### 11.6. Triggered Alarm Screen
 
-Deferred to Phase 9, together with structured trigger records,
-actual timestamps, global stop action, silenced feedback and
-locked-screen presentation.
+Deferred from Phase 7 and implemented in Phase 9, including structured
+trigger records, actual timestamps, global stop action and locked-screen
+presentation. The stop confirmation screen was excluded from final scope.
+Phase 10 introduced the IN/TP session-specific accent.
 
 ### 11.7. Supporting Screens and Integration
 
@@ -511,8 +518,12 @@ monitoring service and domain logic.
 - [ ] Verify state preservation during activity recreation.
 - [ ] Profile recomposition and verify stale-price presentation.
 - [ ] Rerun and confirm automated regression tests.
-- [ ] Review updated documentation, commit and push to develop.
-- [ ] Verify clean working tree.
+- [x] Review updated documentation, commit and push to develop
+      (Phase 8 closure subsequently confirmed by the developer).
+- [x] Git closure subsequently confirmed by the developer.
+
+The unchecked technical items above were not separately evidenced at
+this historical milestone; later regression results are recorded below.
 
 Structured alarm session state, per-type playback and application of
 the connection warning preference to the service are deferred to
@@ -599,7 +610,8 @@ and triggered alarm experience.
 - [x] Update minimalist adaptive and monochrome launcher icon.
 - [x] Remove obsolete alarm descriptions, placeholder navigation and legacy icon resources.
 - [x] Complete regression and post-cleanup installation (developer reported).
-- [ ] Commit documentation and implementation to develop; push and verify clean tree.
+- [x] Commit documentation and implementation to develop; push and verify closure
+      (subsequently confirmed by the developer).
 
 Scope decisions: both alarm types initially use the system default tone; distinct tones are user-configurable. Bundled audio is fallback-only. No stop confirmation screen or additional full-screen permission settings are required. Persisted custom URI access after reboot and systematic Do Not Disturb testing are deferred to Phase 10.
 
@@ -616,7 +628,7 @@ Scope decisions: both alarm types initially use the system default tone; distinc
 | Pixel 8a lock-screen behavior | — | Developer reported successful |
 | Initial cleanup checks | 10 | 10/10 confirmed |
 
-Phase 9 implementation is functionally complete; Git closure remains pending. Extended stability is not established.
+Phase 9 implementation and Git closure were reported complete. Extended stability is not established by these results.
 
 ### Simultaneous Alarm Rules
 
@@ -627,6 +639,8 @@ When a price alarm is already sounding:
 - The first alarm sound shall continue playing.
 - Sounds shall not overlap.
 - One global stop action shall silence the session.
+- Phase 10 additionally uses the first triggered alarm's IN/TP type
+  for the session accent. No additional mixed-session policy is needed.
 
 ### Acceptance Criteria
 
@@ -644,37 +658,50 @@ When a price alarm is already sounding:
 
 ### Objective
 
-Validate the complete application before release.
+Validate the complete application before release and refine daily-use
+interactions based on feedback from practical usage. This phase includes
+40.0 UX refinement, consolidation and feature branch integration.
 
 ### Dependencies
 
 - Phase 9 Git closure completed.
 
+The developer reported stable use in different everyday scenarios on
+Pixel 8a. The project-specific regression suite and the UX validation
+rounds have passed as reported in Section 14.7. The checklists below
+retain the detailed planned validation categories; an unchecked item
+means dedicated evidence was not separately recorded, not necessarily
+a known defect or an unimplemented feature. Controlled endurance and
+other unresolved technical checks must be assessed before stable release.
+
 ### 14.1. Domain Testing
 
-- [ ] Newest-first ordering and position preservation.
-- [ ] All eight automatic direction combinations.
-- [ ] Exact target price conditions.
-- [ ] Ascending threshold crossing.
-- [ ] Descending threshold crossing.
-- [ ] Invalid target prices.
-- [ ] Independent alarm behavior.
-- [ ] Multiple alarms per instrument.
-- [ ] Alarm editing.
-- [ ] Alarm deletion.
-- [ ] Alarm reactivation.
-- [ ] Alarm persistence.
-- [ ] Existing alarm data migration.
+- [x] Newest-first ordering and position preservation (project JVM suite).
+- [x] All eight automatic direction combinations (project JVM suite).
+- [x] Exact target price conditions (project JVM suite).
+- [x] Ascending and descending threshold conditions (project JVM suite).
+- [x] Invalid target and received prices (project JVM suite).
+- [x] Independent alarm behavior and multiple alarms per instrument.
+- [x] Alarm editing, deletion and reactivation.
+- [x] Alarm persistence (storage instrumentation suite).
+- [x] Automatic TP generation, offset and direction for all four instruments.
+- [x] Generated TP persistence, independence, next-tick evaluation,
+      invalid target handling, repeated-tick protection and rearming.
+- [ ] Separate end-to-end migration check from an installed older build
+      for the final release (storage regression alone is not a full upgrade test).
+
+Project-specific automated tests were reported successful; individual
+source tests are present in the reviewed snapshot. See Section 14.7.
 
 ### 14.2. UI Testing
 
-- [ ] Home screen.
-- [ ] Alarm management screen.
+- [x] Home screen and alarm management interaction refinements.
 - [ ] Instrument-card navigation and filter reset.
-- [ ] New alarm form.
-- [ ] Edit alarm form.
+- [x] Creation access from Alarms; direct edit from shared AlarmCard.
+- [x] Edit form save reactivation and balanced actions.
+- [x] Bidirectional swipe deletion; edit-form confirmation retained.
 - [ ] Settings screen.
-- [ ] Triggered alarm screen.
+- [x] Triggered alarm screen session-specific IN/TP accent.
 - [ ] Instrument filtering.
 - [ ] Status filtering.
 - [ ] Combined filtering.
@@ -682,7 +709,8 @@ Validate the complete application before release.
 - [ ] Dark Mode.
 - [ ] Light Mode.
 - [ ] Theme persistence.
-- [ ] Navigation state.
+- [x] Immediate application navigation transitions (targeted UX validation).
+- [ ] Separate navigation state restoration check.
 - [ ] Font scaling.
 - [ ] Small-screen layouts.
 
@@ -754,6 +782,83 @@ During extended testing, record:
 - Application crashes.
 - Memory usage observations.
 
+### 14.7. UX Refinement — 40.0
+
+#### Approved scope
+
+- Remove the New Alarm action from Home; keep creation in Alarms.
+- Replace the three-dot menu with direct tap-to-edit on alarm cards.
+- Provide Eliminar and Guardar in the edit form; successful save
+  automatically reactivates and clears triggered status.
+- Create an independent active TP when an IN triggers, with a fixed
+  10-unit offset from the IN target (+10 Boom; -10 Crash).
+- Use a green success accent for TP alarm sessions and a rose/red
+  danger accent for IN sessions, including the indicator, title and
+  global stop button.
+- Enable bidirectional swipe-to-delete without confirmation in Home
+  and Alarms; keep edit-form deletion confirmation.
+- Match the form action sizes and disable animated NavHost transitions.
+
+No special mixed IN/TP session handling is required. Dynamic addition
+of instruments has been deferred as a future enhancement, tentatively
+for a later v1.1.0 scope discussion, not a committed release schedule.
+
+#### Implementation and validation milestones
+
+| Step | Scope | Status |
+|---|---|---|
+| 40.0.2 | Initial UX refinement preparation | 10/10 reported checks |
+| 40.0.3.1 | Alarm management refinement | 9/9 reported checks |
+| 40.0.3.2 | Alarm management refinement | 12/12 reported checks |
+| 40.0.3.3 | Alarm management refinement | 14/14 reported checks |
+| 40.0.3.4 | Alarm management refinement | 12/12 reported checks |
+| 40.0.4 | Automatic TP generation | 64/64 JVM, 16/16 emulator, 10/10 Pixel 8a |
+| 40.0.5 | Triggered alarm presentation | 15/15 reported checks |
+| 40.0.6 | Full regression | 100/100 automated, 27/27 emulator, 16/16 Pixel 8a |
+| 40.0.6.1.1 | Bidirectional swipe deletion | 17/17 reported checks |
+| 40.0.6.1.2 | Form action unification | 10/10 reported checks |
+| 40.0.6.1.3 | Navigation transitions | 11/11 reported checks |
+| 40.0.6.1.4 | Final focused regression | 100/100 automated, 20/20 emulator, 12/12 Pixel 8a |
+| 40.0.7 | Consolidation and documentation | In progress; Git closure pending |
+
+#### Automated regression composition
+
+| Test suite | Tests | Reported passed in final round |
+|---|---:|---:|
+| MarketSymbol, PriceAlarm and PriceAlarmController JVM tests | 64 | 64 |
+| PriceAlarmStorage instrumented tests | 17 | 17 |
+| SettingsRepository instrumented tests | 19 | 19 |
+| Total project-specific automated tests | 100 | 100 |
+
+Example tests are excluded. The 64 JVM tests include 7 MarketSymbol,
+16 PriceAlarm and 41 PriceAlarmController tests, as counted in the
+reviewed source. The full 40.0.6 regression totals 143/143 reported
+checks. The subsequent 40.0.6.1.4 round totals 132/132 reported checks
+(100 automated, 20 emulator, 12 physical device). These are two
+separate rounds; they must not be added as unique test cases.
+
+All execution results are based on the developer's reported checks.
+Raw reports were not supplied, and no Gradle tests were independently
+executed during the documentation review. Source inspection confirmed
+the relevant implementation and project test counts.
+
+### 14.8. Consolidation and Git Closure — 40.0.7
+
+- [x] Review the final UX source snapshot and developer-reported regression.
+- [x] Record the confirmed scope, test counts and remaining limitations.
+- [x] Prepare corrected functional requirements, UI specification and roadmap.
+- [ ] Replace and review the three documents in the project docs directory.
+- [ ] Review final Git diff and run git diff --check.
+- [ ] Stage only intended source, tests and documentation (exclude temporary ZIPs).
+- [ ] Commit and push feature/ux-refinement.
+- [ ] Integrate the validated feature branch into develop and push.
+- [ ] Verify clean working tree after integration.
+
+The last developer-reported Git status was feature/ux-refinement
+with ten modified implementation/test files and an untracked export
+ZIP; git diff --check reported no whitespace errors at that time.
+No subsequent commit, push or merge is asserted here.
+
 ### Test Environments
 
 - Android Studio emulator.
@@ -767,15 +872,21 @@ Additional Android devices may be tested when available.
 - No unresolved critical defects remain.
 - No known regression from v0.1.0 remains.
 - Alarm triggering is validated on the physical device.
-- Overnight monitoring is tested.
-- Battery consumption is evaluated.
+- Focused UX validation and consolidation are complete.
+- Overnight monitoring and battery consumption are evaluated, or any
+  deferred checks and residual limitations are explicitly accepted before release.
 - Android limitations are documented.
+- Feature branch changes are integrated into develop.
+
+Practical daily use and reported regressions do not prove completion of
+controlled 30-minute, 2-hour, overnight or 24-hour tests. No such
+controlled-duration results or measured battery consumption are claimed.
 
 ## 15. Phase 11 — Release Preparation
 
 ### Objective
 
-Prepare and publish the stable v0.2.0 version.
+Prepare the stable v1.0.0 version for private APK distribution.
 
 ### Dependencies
 
@@ -785,23 +896,27 @@ Prepare and publish the stable v0.2.0 version.
 
 - [ ] Review all functional requirements.
 - [ ] Review visual specifications.
-- [ ] Review unresolved issues.
+- [ ] Review unresolved issues and decide the disposition of remaining
+      endurance, battery, Do Not Disturb, custom URI after reboot and
+      device/upgrade checks before release approval.
 - [ ] Remove temporary testing code.
 - [ ] Review debug logging.
 - [ ] Review application permissions.
 - [ ] Review dependency configuration.
 - [ ] Review repository contents.
-- [ ] Update application versionName and derive the Settings version
-      label from actual build metadata.
+- [ ] Set application versionName to 1.0.0 and derive the Settings
+      version label from actual build metadata (currently provisional v0.2.0).
 - [ ] Increment application versionCode.
 - [ ] Update README.md.
 - [ ] Create or update CHANGELOG.md.
 - [ ] Run final debug build.
-- [ ] Run final release build.
-- [ ] Validate release build on physical device.
+- [ ] Configure and securely retain the release signing key; do not commit secrets.
+- [ ] Build and sign the release APK.
+- [ ] Validate installation/update and release behavior on Pixel 8a.
+- [ ] Verify APK signing and version metadata; archive the approved APK.
 - [ ] Confirm clean Git working tree.
 - [ ] Merge develop into main.
-- [ ] Create v0.2.0 Git tag.
+- [ ] Create v1.0.0 Git tag.
 - [ ] Push main and version tag to GitHub.
 
 ### Acceptance Criteria
@@ -810,7 +925,8 @@ Prepare and publish the stable v0.2.0 version.
 - Release application works on the physical device.
 - Documentation reflects implemented functionality.
 - Stable main branch contains the approved release.
-- v0.2.0 tag is available on GitHub.
+- v1.0.0 tag is available on GitHub.
+- Signed v1.0.0 APK is available for private installation.
 
 Publishing to an application store is not required
 for completion of this roadmap.
@@ -831,8 +947,10 @@ develop:
 - Incremental implementation.
 - Integration and testing.
 
-Feature branches may be introduced if development
-complexity increases.
+Feature branches may be introduced for isolated work. The current
+UX refinement branch is feature/ux-refinement; after validation and
+consolidation, commit and push it, then integrate into develop.
+Do not merge into main until the stable release is approved.
 
 ### Commit Convention
 
@@ -840,7 +958,7 @@ Use descriptive Conventional Commit messages.
 
 Examples:
 
-docs: add v0.2.0 functional and UI specifications
+docs: consolidate functional and UI specifications for v1.0.0
 
 feat: implement IN and TP alarm types
 
@@ -874,7 +992,8 @@ refactor: remove obsolete activity UI
 | Monitoring regression | Preserve service ownership and test incrementally |
 | Duplicate WebSocket connections | Maintain a single monitoring service |
 | Incorrect alarm direction | Centralized rules and unit tests |
-| Duplicate alarm triggering | Preserve controller state management |
+| Duplicate alarm triggering or generated TP | Persist trigger state and generated TP together; evaluate generated TP only on later ticks |
+| Accidental swipe deletion | Bidirectional gesture threshold; incomplete swipes settle back; explicit confirmation remains in edit form |
 | Sound playback failure | Maintain fallback audio sources |
 | Inaccessible custom sound | Validate persisted access and fallback |
 | Overlapping alarm sounds | Single active playback session |
@@ -906,19 +1025,22 @@ A phase shall be considered complete when:
 
 ## 19. Release Scope
 
-Version v0.2.0 shall include:
+Version v1.0.0 shall include:
 
 - Modern Compose-based interface.
 - Material 3 design system.
 - Dark Mode and Light Mode.
 - IN and TP alarm types.
 - Automatic alarm direction.
-- Alarm editing.
-- Centralized alarm management.
+- Direct tap-to-edit and automatic reactivation on save.
+- Bidirectional swipe-to-delete and confirmed form deletion.
+- Unified edit-form action sizing and immediate NavHost navigation.
+- Fixed-offset automatic TP generation on IN trigger.
+- Centralized alarm management with creation only in Alarms.
 - Instrument-based alarm filtering.
 - Persistent application preferences.
 - Independent alarm sounds.
-- Improved triggered alarm presentation.
+- Improved triggered alarm presentation with IN/TP-specific session accents.
 - Existing background monitoring capabilities.
 
 The following remain outside the release scope:
@@ -928,7 +1050,10 @@ The following remain outside the release scope:
 - Trading signals.
 - Technical analysis tools.
 - Price charts.
-- Automatic IN and TP linking.
+- Persistent IN/TP linking, cascading modifications or deletion.
+- Configurable automatic TP offset.
+- Dynamic instrument catalog, additional user-selected instruments and
+  dynamic subscription management (future scope).
 - Alarm duplication.
 - Dedicated instrument detail screen.
 - In-app alarm volume and dedicated sound testing controls.
@@ -946,3 +1071,6 @@ testing, compatibility requirements or maintainability.
 
 Changes affecting approved functional behavior
 or visual design shall be reviewed before implementation.
+
+Last consolidation: 2026-12-16, covering the approved UX refinement.
+The stable release remains pending until Phase 11 release acceptance.
