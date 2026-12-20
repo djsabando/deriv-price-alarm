@@ -1199,4 +1199,112 @@ class PriceAlarmControllerTest {
             controller.getAllAlarms().map { it.id }
         )
     }
+
+    // BLOCKED ALARM STORAGE
+
+    @Test
+    fun blockedStorageRejectsNewAlarmWithoutChangingMemory() {
+
+        storage.isWritable = false
+
+        assertFalse(controller.canSaveAlarms)
+        assertFalse(controller.addAlarm(createAlarm()))
+        assertTrue(controller.getAllAlarms().isEmpty())
+        assertEquals(0, storage.saveCount)
+    }
+
+    @Test
+    fun blockedStorageRejectsAlarmEditAndPreservesOriginalState() {
+
+        val alarm = createAlarm(isActive = false, isTriggered = true)
+        assertTrue(controller.addAlarm(alarm))
+        storage.isWritable = false
+
+        assertFalse(
+            controller.updateAlarm(
+                alarm.id,
+                "CRASH900",
+                200.0,
+                AlarmType.TP
+            )
+        )
+
+        assertEquals(listOf(alarm), controller.getAllAlarms())
+        assertEquals(listOf(alarm), storage.loadAlarms())
+        assertEquals(1, storage.saveCount)
+    }
+
+    @Test
+    fun blockedStorageRejectsDeletionAndPreservesAlarm() {
+
+        val alarm = createAlarm()
+        assertTrue(controller.addAlarm(alarm))
+        storage.isWritable = false
+
+        assertFalse(controller.removeAlarm(alarm.id))
+        assertEquals(listOf(alarm), controller.getAllAlarms())
+        assertEquals(listOf(alarm), storage.loadAlarms())
+        assertEquals(1, storage.saveCount)
+    }
+
+    @Test
+    fun blockedStorageRejectsActivationAndDeactivation() {
+
+        val active = createAlarm()
+        val inactive = createAlarm(isActive = false, isTriggered = true)
+        assertTrue(controller.addAlarm(active))
+        assertTrue(controller.addAlarm(inactive))
+        storage.isWritable = false
+
+        assertFalse(controller.setAlarmActive(active.id, false))
+        assertFalse(controller.setAlarmActive(inactive.id, true))
+        assertEquals(listOf(inactive, active), controller.getAllAlarms())
+        assertEquals(listOf(inactive, active), storage.loadAlarms())
+        assertEquals(2, storage.saveCount)
+    }
+
+    @Test
+    fun blockedStorageDoesNotPreventTriggerOrAutomaticTpInMemory() {
+
+        val entry = createAlarm(targetPrice = 100.0)
+        val blockedStorage = FakeAlarmStorage(listOf(entry)).apply {
+            isWritable = false
+        }
+        val blockedController = PriceAlarmController(
+            storage = blockedStorage,
+            onAlarmTriggered = { alarm, price ->
+                triggeredAlarms.add(alarm to price)
+            }
+        )
+
+        blockedController.processPrice(entry.symbol, 99.0)
+
+        val alarms = blockedController.getAllAlarms()
+        assertEquals(2, alarms.size)
+        val tp = alarms.first()
+        assertEquals(AlarmType.TP, tp.alarmType)
+        assertEquals(110.0, tp.targetPrice, 0.0)
+        assertTrue(tp.isActive)
+        assertFalse(tp.isTriggered)
+        assertTrue(alarms.last().isTriggered)
+        assertFalse(alarms.last().isActive)
+        assertEquals(1, triggeredAlarms.size)
+        assertEquals(entry.id, triggeredAlarms.first().first.id)
+
+        // The original stored list is unchanged; the generated TP is in memory only.
+        assertEquals(listOf(entry), blockedStorage.loadAlarms())
+        assertEquals(0, blockedStorage.saveCount)
+
+        // Repeated quotation must not generate another TP.
+        blockedController.processPrice(entry.symbol, 98.0)
+        assertEquals(2, blockedController.getAllAlarms().size)
+        assertEquals(1, triggeredAlarms.size)
+
+        // The generated TP must also remain evaluable while the store is blocked.
+        blockedController.processPrice(entry.symbol, 110.0)
+        assertEquals(tp.id, triggeredAlarms.last().first.id)
+        assertEquals(2, triggeredAlarms.size)
+        assertEquals(2, blockedController.getAllAlarms().size)
+        assertEquals(0, blockedStorage.saveCount)
+    }
 }

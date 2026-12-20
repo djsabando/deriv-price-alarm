@@ -7,8 +7,8 @@
 | Baseline version | v0.1.0 |
 | Platform | Android |
 | Development branch | develop |
-| Status | Phase 10 UX refinement implemented and developer-validated; consolidation and Git closure pending |
-| Current feature branch | feature/ux-refinement |
+| Status | v1.0.0 release candidate; hardening and focused Pixel validation reported successful; signing and Git closure pending |
+| Current release preparation branch | fix/release-hardening |
 
 ## 1. Project Overview
 
@@ -189,6 +189,19 @@ The stored list order shall persist across relaunches.
 Existing alarms from v0.1.0 shall be migrated without
 unintentionally changing their triggering conditions.
 
+If storage is known to be blocked because the existing alarm data
+could not be safely loaded or backed up before migration/recovery,
+manual creation, editing, deletion and activation changes shall be
+rejected rather than reported as saved. The original stored data
+shall not be overwritten. The interface shall explain the problem.
+
+Recoverable alarms may continue to be evaluated and sound in memory;
+trigger-state changes and automatically generated TP alarms may
+not be persisted in this condition. Stopping active alarm audio
+remains available. Normal writes use asynchronous SharedPreferences
+apply(); this change does not establish durable confirmation of
+each write or automatic repair of corrupt data.
+
 ## 4. Application Screens
 
 ### FR-011 — Home Screen
@@ -275,7 +288,7 @@ The settings screen shall contain the following sections:
 #### Information
 
 - Application name.
-- Application version.
+- Application version derived from BuildConfig.VERSION_NAME (1.0.0; versionCode 2).
 
 ### FR-015 — Navigation
 
@@ -433,6 +446,9 @@ The existing watchdog configuration shall be preserved:
 - Heartbeat interval: 30 seconds.
 
 A stale price stream shall initiate controlled reconnection.
+Additional client-side invalidation of stale displayed quotations
+and blocking form actions based on quotation freshness are
+deferred; the existing price watchdog is unchanged.
 
 ### FR-031 — Monitoring Notification
 
@@ -518,6 +534,11 @@ The application shall maintain separation between:
 - Background monitoring.
 - Audio playback.
 
+Detailed per-tick and triggered-alarm price/identifier logs shall
+be limited to Debug builds. Release builds retain general alarm
+event, connection, and warning/error diagnostics. Explicit sound
+preference and settings logs shall omit custom sound URI values.
+
 ### NFR-004 — Usability
 
 The interface shall prioritize:
@@ -569,6 +590,8 @@ The following features are excluded from v1.0.0:
 - Alarm duplication.
 - Dedicated instrument detail screen.
 - In-app alarm volume and dedicated sound testing controls.
+- Additional stale-quotation display and form-handling safeguards.
+- Durable write acknowledgement and interactive alarm-data repair.
 
 ## 11. Validation Requirements
 
@@ -600,6 +623,9 @@ The application shall be tested for:
 - Battery optimization handling.
 - Extended monitoring stability.
 - Migration of existing alarms.
+- Rejection of manual mutations while alarm storage is known to be
+  write-blocked, preservation of original data, and continued
+  in-memory triggering of recoverable alarms.
 
 See the roadmap for developer-reported results and remaining release checks.
 
@@ -615,8 +641,11 @@ The following details require validation during development:
 - Extended and overnight monitoring reliability.
 - Existing alarm data migration.
 
-These considerations shall not be treated as verified
-capabilities until physical-device testing is completed.
+The focused Pixel 8a conditions reported in Section 16 have been
+checked on that device; they do not establish universal Android
+behavior. Systematic Do Not Disturb, controlled endurance/battery
+testing, and the final signed release installation/upgrade remain
+follow-up checks.
 
 
 ## 13. Phase 8 Implementation Status
@@ -646,7 +675,7 @@ milestone. Phase 8 Git closure was subsequently confirmed by the developer.
 
 Phase 9 supersedes the interim limitations described in Section 13. Independent sound preferences are consumed by the service, with fallback playback and explicit failure handling. Connection warnings are applied after 120 seconds of unhealthy monitoring and repeat at 120-second intervals, without interrupting price alarms. Structured trigger records, simultaneous sessions, separate notifications and coordinated foreground/locked-screen presentation are implemented.
 
-The developer reported successful regression checks (84 expected automated tests: 48 unit, 17 storage and 19 settings), emulator and Pixel 8a lock-screen validation, and post-cleanup installation. Raw test reports were not supplied. Full-screen eligibility remains system-controlled. Extended endurance, reboot URI access and systematic Do Not Disturb testing remain outstanding validation items. Phase 9 Git closure was subsequently confirmed by the developer.
+The developer reported successful regression checks (84 expected automated tests: 48 unit, 17 storage and 19 settings), emulator and Pixel 8a lock-screen validation, and post-cleanup installation. Raw test reports were not supplied. Full-screen eligibility remains system-controlled. Extended endurance, reboot URI access and systematic Do Not Disturb testing were outstanding at this milestone. Later focused Pixel testing includes reboot URI access (Section 16). Phase 9 Git closure was subsequently confirmed by the developer.
 
 ## 15. Phase 10 UX Refinement Status
 
@@ -671,12 +700,51 @@ Source inspection confirms these project test counts and the relevant
 UX/domain implementations. Test executions were reported by the developer;
 raw reports were not supplied for independent verification.
 
-The developer also reported stable practical daily use. This does not
-constitute controlled overnight or extended endurance testing, battery
-measurement, systematic Do Not Disturb testing, or custom URI access
-after reboot. The roadmap retains these items for release assessment.
+The developer also reported stable practical daily use. Controlled
+endurance and battery measurement were not established by these
+regression rounds.
 
-Consolidation, feature-branch commit/push and integration into develop
-remain pending. v1.0.0 is the planned stable release, not an issued
-version. Dynamic support for additional Deriv instruments is a future
-enhancement only.
+The developer supplied feature-branch commit and push results
+(1a2e8b8 on feature/ux-refinement). A later release-review source
+snapshot contains the consolidated UX implementation, and the
+developer reported a clean fix/release-hardening branch.
+The remote merge state has not been independently inspected.
+v1.0.0 remains a release candidate; dynamic instrument selection
+is a future enhancement.
+
+## 16. Phase 11 — Release Hardening Status (40.1)
+
+Consolidation date: 2026-12-19.
+
+- Application metadata is aligned with versionName 1.0.0 and
+  versionCode 2. Settings displays the actual build version.
+- The dependency and Android permissions review is complete as
+  reported; OkHttp resolves to 4.12.1.
+- Storage write-block detection and user-operation rejection are
+  implemented (FR-010). No change to the existing asynchronous
+  persistence mechanism or stale-quotation behavior.
+- The unused price simulator is removed as part of cleanup.
+  Detailed tick and trigger logs are Debug-only; ordinary
+  diagnostics remain available.
+- The consolidated package compiled successfully after resolving
+  mismatched controller/service files. The developer subsequently
+  confirmed Debug/Release builds, automated checks, and alarm
+  behavior. The project suite contains 69 JVM and 37 instrumented
+  tests (106 total, excluding the two example tests).
+- The developer explicitly confirmed 15/15 focused Pixel 8a
+  checks (40.1.6.1), covering network changes/reconnection,
+  background and locked-screen monitoring, IN/TP alerts,
+  sound choice, notification stop, and persistence/custom sound
+  after reboot and reopening the app.
+- Controlled 30-minute, 2-hour, 8-hour, and 24-hour duration
+  results and measured battery consumption have not been supplied.
+  The developer agreed to continue these checks in ordinary use
+  while release preparation proceeds (40.1.6.2). Systematic
+  Do Not Disturb behavior also remains a follow-up item.
+- Signing, final signed APK validation, older-build installation
+  migration and stable Git release/tag remain pending.
+
+The execution results in this document are developer-reported,
+not independent Gradle runs or raw test reports. The application
+is an alerting tool and does not guarantee continuous monitoring or
+delivery of price alerts.

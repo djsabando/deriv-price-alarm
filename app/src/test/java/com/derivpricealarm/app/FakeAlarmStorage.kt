@@ -10,10 +10,14 @@ class FakeAlarmStorage(
     private var storedAlarms =
         initialAlarms.map { it.copy() }
 
+    override var isWritable = true
+
     var saveCount = 0
         private set
 
     override fun saveAlarms(alarms: List<PriceAlarm>) {
+
+        if (!isWritable) return
 
         storedAlarms = alarms.map { it.copy() }
 

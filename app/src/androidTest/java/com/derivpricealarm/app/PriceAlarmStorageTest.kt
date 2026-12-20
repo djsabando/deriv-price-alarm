@@ -619,4 +619,26 @@ class PriceAlarmStorageTest {
             )
         )
     }
+
+    @Test
+    fun corruptedStorageRejectsControllerChangesAndPreservesOriginalData() {
+
+        val corruptedJson = "INVALID_JSON_CONTENT"
+        writeRawData(corruptedJson)
+
+        val controller = PriceAlarmController(
+            storage = storage,
+            onAlarmTriggered = { _, _ -> }
+        )
+
+        assertFalse(storage.isWritable)
+        assertFalse(controller.canSaveAlarms)
+        assertFalse(controller.addAlarm(createAlarm()))
+        assertTrue(controller.getAllAlarms().isEmpty())
+        assertEquals(corruptedJson, readRawData())
+        assertEquals(
+            corruptedJson,
+            preferences.getString("alarms_backup", null)
+        )
+    }
 }

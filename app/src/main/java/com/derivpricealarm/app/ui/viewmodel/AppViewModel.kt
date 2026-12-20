@@ -113,7 +113,8 @@ class AppViewModel(
                 isServiceBound = true,
                 isLoading = false,
                 isAlarmSessionActive = service.isSessionActive(),
-                hasAlarmAudioFailed = service.hasAudioFailed()
+                hasAlarmAudioFailed = service.hasAudioFailed(),
+                canSaveAlarms = service.canSaveAlarms()
             )
         }
     }
@@ -142,7 +143,8 @@ class AppViewModel(
                 isServiceBound = false,
                 isLoading = true,
                 isAlarmSessionActive = false,
-                hasAlarmAudioFailed = false
+                hasAlarmAudioFailed = false,
+                canSaveAlarms = true
             )
         }
     }
@@ -190,20 +192,20 @@ class AppViewModel(
         )
     }
 
-    fun removeAlarm(id: String) {
+    fun removeAlarm(id: String): Boolean {
 
-        monitoringService?.removeAlarm(id)
+        return monitoringService?.removeAlarm(id) ?: false
     }
 
     fun setAlarmActive(
         id: String,
         isActive: Boolean
-    ) {
+    ): Boolean {
 
-        monitoringService?.setAlarmActive(
+        return monitoringService?.setAlarmActive(
             id = id,
             isActive = isActive
-        )
+        ) ?: false
     }
 
     fun setDarkMode(enabled: Boolean) {

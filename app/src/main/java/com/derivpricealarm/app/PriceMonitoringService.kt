@@ -141,6 +141,11 @@ class PriceMonitoringService : Service() {
     }
 
 
+    fun canSaveAlarms(): Boolean {
+
+        return alarmController.canSaveAlarms
+    }
+
     fun getAllAlarms(): List<PriceAlarm> {
 
         return alarmController.getAllAlarms()
@@ -195,24 +200,32 @@ class PriceMonitoringService : Service() {
 
 
 
-    fun removeAlarm(id: String) {
+    fun removeAlarm(id: String): Boolean {
 
-        alarmController.removeAlarm(id)
+        val removed = alarmController.removeAlarm(id)
 
-        onAlarmsChanged?.invoke()
+        if (removed) {
+            onAlarmsChanged?.invoke()
+        }
+
+        return removed
     }
 
     fun setAlarmActive(
         id: String,
         isActive: Boolean
-    ) {
+    ): Boolean {
 
-        alarmController.setAlarmActive(
+        val updated = alarmController.setAlarmActive(
             id,
             isActive
         )
 
-        onAlarmsChanged?.invoke()
+        if (updated) {
+            onAlarmsChanged?.invoke()
+        }
+
+        return updated
     }
 
 
@@ -511,9 +524,13 @@ class PriceMonitoringService : Service() {
 
                 Log.d(
                     "PRICE_ALARM",
-                    "Alarma activada: ${alarm.symbol} | " +
-                            "Objetivo: ${alarm.targetPrice} | " +
-                            "Detectado: $price | ID: ${alarm.id}"
+                    if (BuildConfig.DEBUG) {
+                        "Alarma activada: ${alarm.symbol} | " +
+                                "Objetivo: ${alarm.targetPrice} | " +
+                                "Detectado: $price | ID: ${alarm.id}"
+                    } else {
+                        "Alarma activada"
+                    }
                 )
 
                 startAlarmSound(alarm, price)
@@ -1193,11 +1210,15 @@ class PriceMonitoringService : Service() {
 
         Log.d(
             "ALARM_SESSION",
-            "Alarma registrada: ${alarm.symbol} | " +
-                    "Tipo: ${alarm.alarmType.name} | " +
-                    "Objetivo: ${alarm.targetPrice} | " +
-                    "Detectado: $detectedPrice | " +
-                    "Total: ${soundingAlarms.size}"
+            if (BuildConfig.DEBUG) {
+                "Alarma registrada: ${alarm.symbol} | " +
+                        "Tipo: ${alarm.alarmType.name} | " +
+                        "Objetivo: ${alarm.targetPrice} | " +
+                        "Detectado: $detectedPrice | " +
+                        "Total: ${soundingAlarms.size}"
+            } else {
+                "Alarma registrada. Total: ${soundingAlarms.size}"
+            }
         )
     }
 
@@ -1324,10 +1345,12 @@ class PriceMonitoringService : Service() {
                             price
                         )
 
-                        Log.d(
-                            "SERVICE_TICKS",
-                            "$symbol | Precio: $price"
-                        )
+                        if (BuildConfig.DEBUG) {
+                            Log.d(
+                                "SERVICE_TICKS",
+                                "$symbol | Precio: $price"
+                            )
+                        }
                     }
 
                     val error = json.optJSONObject("error")
@@ -1371,7 +1394,7 @@ class PriceMonitoringService : Service() {
 
                 Log.d(
                     "APP_SETTINGS",
-                    "Settings updated: $settings"
+                    "Settings updated"
                 )
 
                 settingsLoaded = true

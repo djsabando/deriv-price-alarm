@@ -17,8 +17,8 @@ android {
         applicationId = "com.derivpricealarm.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.0"
 
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
@@ -45,13 +45,14 @@ android {
     // Enable Jetpack Compose
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
 
     // Existing dependencies
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.1")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)

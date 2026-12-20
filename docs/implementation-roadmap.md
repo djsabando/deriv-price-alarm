@@ -9,8 +9,8 @@
 | Stable branch | main |
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
-| Status | Phase 10 UX refinement and regression validated by developer; consolidation and Git closure pending |
-| Current feature branch | feature/ux-refinement |
+| Status | v1.0.0 release candidate; hardening and focused Pixel validation reported successful; signing and Git closure pending |
+| Current release preparation branch | fix/release-hardening |
 
 ## 1. Objective
 
@@ -437,8 +437,7 @@ Price charts shall not be implemented.
 - [x] Connection warning switch.
 - [x] Battery optimization status.
 - [x] Application information.
-- [x] Provisional version display (actual build metadata alignment
-      remains a release preparation item).
+- [x] Version display (provisional at this milestone; replaced by actual build metadata in 40.1.2).
 
 ### 11.6. Triggered Alarm Screen
 
@@ -613,7 +612,7 @@ and triggered alarm experience.
 - [x] Commit documentation and implementation to develop; push and verify closure
       (subsequently confirmed by the developer).
 
-Scope decisions: both alarm types initially use the system default tone; distinct tones are user-configurable. Bundled audio is fallback-only. No stop confirmation screen or additional full-screen permission settings are required. Persisted custom URI access after reboot and systematic Do Not Disturb testing are deferred to Phase 10.
+Scope decisions: both alarm types initially use the system default tone; distinct tones are user-configurable. Bundled audio is fallback-only. No stop confirmation screen or additional full-screen permission settings are required. Persisted custom URI access after reboot and systematic Do Not Disturb testing were follow-up items at this milestone. See Phase 11 for later focused Pixel results.
 
 ### Validation and Closure
 
@@ -672,7 +671,7 @@ rounds have passed as reported in Section 14.7. The checklists below
 retain the detailed planned validation categories; an unchecked item
 means dedicated evidence was not separately recorded, not necessarily
 a known defect or an unimplemented feature. Controlled endurance and
-other unresolved technical checks must be assessed before stable release.
+other unresolved technical checks are recorded in Phase 11. The developer accepted continued follow-up for duration/battery checks while release preparation proceeds.
 
 ### 14.1. Domain Testing
 
@@ -716,30 +715,30 @@ source tests are present in the reviewed snapshot. See Section 14.7.
 
 ### 14.3. Connectivity Testing
 
-- [ ] Initial WebSocket connection.
-- [ ] Four instrument subscriptions.
+- [x] Initial WebSocket connection (40.1.6.1 Pixel).
+- [x] Four instrument subscriptions (40.1.6.1 Pixel).
 - [ ] Heartbeat operation.
-- [ ] Network interruption.
-- [ ] Automatic reconnection.
+- [x] Network interruption (40.1.6.1 Pixel: Wi-Fi off/on and Wi-Fi/mobile transition).
+- [x] Automatic reconnection (40.1.6.1 Pixel).
 - [ ] Instrument resubscription.
 - [ ] Stale price detection.
 - [ ] Watchdog recovery.
 - [ ] Monitoring notification updates.
-- [ ] Connection warning playback.
+- [x] Connection warning playback (40.1.6.1 Pixel).
 - [ ] Connection warning preference.
 - [ ] Recovery after prolonged disconnection.
 
 ### 14.4. Audio Testing
 
-- [ ] IN alarm playback.
-- [ ] TP alarm playback.
-- [ ] Custom sound selection.
+- [x] IN alarm playback (40.1.6.1 Pixel).
+- [x] TP alarm playback (40.1.6.1 Pixel).
+- [x] Custom sound selection/playback (40.1.6.1 Pixel).
 - [ ] Bundled sound fallback.
 - [ ] Continuous playback.
 - [ ] Multiple simultaneous alarms.
 - [ ] First-triggered sound priority.
 - [ ] Global stop action.
-- [ ] Notification stop action.
+- [x] Notification stop action (40.1.6.1 Pixel).
 - [ ] System alarm volume handling.
 - [ ] Zero alarm volume behavior.
 - [ ] Do Not Disturb behavior.
@@ -747,19 +746,19 @@ source tests are present in the reviewed snapshot. See Section 14.7.
 
 ### 14.5. Background Testing
 
-- [ ] Application minimized.
-- [ ] Screen turned off.
-- [ ] Device locked.
-- [ ] Application removed from recent apps.
+- [x] Application minimized (40.1.6.1 Pixel).
+- [x] Screen turned off / device locked (40.1.6.1 Pixel).
+- [x] Device locked (40.1.6.1 Pixel).
+- [x] Application removed from recent apps (40.1.6.1 Pixel).
 - [ ] Activity recreation.
 - [ ] Service restart.
 - [ ] Android Doze mode.
 - [ ] Wake lock renewal.
 - [ ] Battery optimization handling.
-- [ ] Locked-screen alarm presentation.
-- [ ] Notification fallback.
+- [x] Locked-screen IN/TP alarm presentation (40.1.6.1 Pixel).
+- [ ] Notification fallback specifically when full-screen presentation is denied.
 
-Custom sound URI access after reboot, systematic Do Not Disturb behavior, activity recreation and sound picker recovery remain explicit follow-up checks.
+Custom sound URI access and alarm persistence after reboot and reopening were reported successful on Pixel 8a (40.1.6.1). Systematic Do Not Disturb, activity recreation and sound picker recovery remain separate follow-up checks.
 
 ### 14.6. Extended Stability Testing
 
@@ -819,7 +818,7 @@ for a later v1.1.0 scope discussion, not a committed release schedule.
 | 40.0.6.1.2 | Form action unification | 10/10 reported checks |
 | 40.0.6.1.3 | Navigation transitions | 11/11 reported checks |
 | 40.0.6.1.4 | Final focused regression | 100/100 automated, 20/20 emulator, 12/12 Pixel 8a |
-| 40.0.7 | Consolidation and documentation | In progress; Git closure pending |
+| 40.0.7 | Consolidation and documentation | Documentation and feature commit/push reported; subsequent release-review snapshot includes UX changes |
 
 #### Automated regression composition
 
@@ -847,17 +846,20 @@ the relevant implementation and project test counts.
 - [x] Review the final UX source snapshot and developer-reported regression.
 - [x] Record the confirmed scope, test counts and remaining limitations.
 - [x] Prepare corrected functional requirements, UI specification and roadmap.
-- [ ] Replace and review the three documents in the project docs directory.
-- [ ] Review final Git diff and run git diff --check.
-- [ ] Stage only intended source, tests and documentation (exclude temporary ZIPs).
-- [ ] Commit and push feature/ux-refinement.
-- [ ] Integrate the validated feature branch into develop and push.
-- [ ] Verify clean working tree after integration.
+- [x] Replace and review the three documents in the project docs directory.
+- [x] Review final Git diff and run git diff --check.
+- [x] Stage intended source, tests and documentation.
+- [x] Commit and push feature/ux-refinement.
+- [ ] Independently verify integration into develop and remote state.
+- [x] Developer reported a clean working tree on fix/release-hardening.
 
-The last developer-reported Git status was feature/ux-refinement
-with ten modified implementation/test files and an untracked export
-ZIP; git diff --check reported no whitespace errors at that time.
-No subsequent commit, push or merge is asserted here.
+The developer supplied commit 1a2e8b8 (13 files), push of
+feature/ux-refinement, and clean tracked working tree. The later
+release-review export (Git archive comment d8db81dcf9342859154a0ff24e8e8834a191cb9a)
+contains the UX changes and consolidated documentation. The
+developer then reported a clean fix/release-hardening branch.
+Remote merge state was not independently checked; verify branch
+history before final integration/release.
 
 ### Test Environments
 
@@ -890,26 +892,32 @@ Prepare the stable v1.0.0 version for private APK distribution.
 
 ### Dependencies
 
-- Phase 10 completed.
+- Phase 10 functional validation and UX consolidation reported complete; verify Git integration before release.
 
 ### Tasks
 
-- [ ] Review all functional requirements.
-- [ ] Review visual specifications.
-- [ ] Review unresolved issues and decide the disposition of remaining
-      endurance, battery, Do Not Disturb, custom URI after reboot and
-      device/upgrade checks before release approval.
-- [ ] Remove temporary testing code.
-- [ ] Review debug logging.
-- [ ] Review application permissions.
-- [ ] Review dependency configuration.
-- [ ] Review repository contents.
-- [ ] Set application versionName to 1.0.0 and derive the Settings
-      version label from actual build metadata (currently provisional v0.2.0).
-- [ ] Increment application versionCode.
-- [ ] Update README.md.
-- [ ] Create or update CHANGELOG.md.
-- [ ] Run final debug build.
+- [x] Review all functional requirements.
+- [x] Review visual specifications.
+- [x] Review unresolved issues; developer agreed to defer extended
+      duration/battery checks to continued usage, and stale quotation
+      UI changes to a future update.
+- [ ] Record remaining systematic Do Not Disturb, other device,
+      and upgrade/release validation results or explicit disposition.
+- [x] Remove unused PriceSimulator (40.1.5).
+- [x] Review debug logging (40.1.5).
+- [x] Review application permissions (40.1.3).
+- [x] Review dependency configuration; OkHttp 4.12.1 resolution confirmed.
+- [x] Review repository contents in release-review snapshot.
+- [x] Set versionName to 1.0.0 and derive Settings label from BuildConfig.
+- [x] Increment versionCode to 2.
+- [x] Prepare updated README.md.
+- [x] Prepare CHANGELOG.md (unreleased v1.0.0 entry).
+- [ ] Apply and review final consolidated documentation in local repository.
+- [x] Run Debug and unsigned Release builds and automated checks
+      (developer-reported, consolidated 40.1.5 package).
+- [x] Focused Pixel 8a functional validation (40.1.6.1; 15/15).
+- [ ] Commit/push fix/release-hardening and integrate into develop
+      after reviewing the final diff.
 - [ ] Configure and securely retain the release signing key; do not commit secrets.
 - [ ] Build and sign the release APK.
 - [ ] Validate installation/update and release behavior on Pixel 8a.
@@ -918,6 +926,99 @@ Prepare the stable v1.0.0 version for private APK distribution.
 - [ ] Merge develop into main.
 - [ ] Create v1.0.0 Git tag.
 - [ ] Push main and version tag to GitHub.
+
+### 15.1. Release Hardening — 40.1
+
+| Milestone | Scope | Status |
+|---|---|---|
+| 40.1.1 | Release source audit | Reviewed |
+| 40.1.2 | Version metadata and dependency alignment | Developer confirmed |
+| 40.1.3 | Android permissions | Reviewed; no additional in-app permission controls |
+| 40.1.4 | Storage write-block handling | Consolidated implementation; developer confirmed validation |
+| 40.1.5 | Cleanup, targeted logging and README | Developer confirmed builds and validation after package consolidation |
+| 40.1.6.1 | Focused physical-device regression | 15/15 developer-reported Pixel 8a checks |
+| 40.1.6.2 | Controlled duration, battery and remaining policy checks | Follow-up; user agreed to proceed without waiting for all durations |
+| 40.1.7 | Final documentation and Git consolidation | Documents prepared; local application/review and Git closure pending |
+| 40.2 | Signed release APK and physical-device validation | Pending |
+| 40.3 | Stable branch, tag and private distribution | Pending |
+
+Storage hardening (40.1.4) exposes known write-block state through
+storage, controller, service, view model and UI. It rejects manual
+create/edit/delete/toggle operations when writes are known to be
+blocked. Existing backup/recovery rules remain in place; recovered
+alarms may still trigger in memory and generated TP records in this
+case are not persisted. Normal SharedPreferences.apply() behavior
+remains asynchronous; no durable save acknowledgement or recovery
+screen was introduced.
+
+The 40.1.5 consolidated package supersedes the separate 40.1.4
+and 40.1.5 ZIPs. It resolved a local controller/service mismatch
+before the developer confirmed successful compilation and the
+subsequent automated and functional validation. No change to the
+existing watchdog, price threshold, or TP generation semantics.
+
+#### 40.1.5 automated regression composition
+
+| Project test suite | Count |
+|---|---:|
+| MarketSymbol JVM | 7 |
+| PriceAlarm JVM | 16 |
+| PriceAlarmController JVM | 46 |
+| PriceAlarmStorage instrumented | 18 |
+| SettingsRepository instrumented | 19 |
+| Total project-specific | 106 |
+
+69 JVM + 37 instrumented project tests, excluding the one example
+test in each category. The six new storage-hardening tests include
+five JVM tests and one instrumentation test. The developer confirmed
+the requested build/test checks; raw Gradle reports were not provided.
+The counts above were verified from the source snapshot and must not
+be added to historical regression results as unique tests.
+
+#### 40.1.6.1 focused Pixel 8a checks
+
+| Check | Developer-reported result |
+|---|---|
+| All four instruments connected | Pass |
+| Recovery after Wi-Fi disabled/re-enabled | Pass |
+| Wi-Fi/mobile data transition | Pass |
+| Audible connection warning | Pass |
+| Monitoring recovered after reconnection | Pass |
+| Monitoring while minimized | Pass |
+| Monitoring while device locked | Pass |
+| Monitoring after removal from recents | Pass |
+| Locked-screen IN trigger | Pass |
+| Locked-screen TP trigger | Pass |
+| System alarm sound | Pass |
+| Custom sound | Pass |
+| Stop from notification | Pass |
+| Alarm persistence after phone reboot | Pass |
+| Custom sound after reboot and reopening app | Pass |
+
+Total: 15/15 reported successful. This does not establish automatic
+monitoring startup after reboot, behavior after Android force-stop,
+other hardware behavior, or signed-release installation.
+
+#### 40.1.6.2 deferred controlled checks
+
+| Duration / check | Recorded status |
+|---|---|
+| 30 minutes | No controlled result supplied; follow-up |
+| 2 hours | No controlled result supplied; follow-up |
+| 8 hours overnight | No controlled result supplied; follow-up |
+| 24 hours | Optional extended test; no result supplied |
+| Measured battery use | Follow-up |
+| Systematic Do Not Disturb | Follow-up |
+
+The developer reported stable everyday use and explicitly agreed
+to continue duration/battery checks during ordinary usage, without
+blocking documentation work. No unperformed check is reported
+as passed. The final release should record any outstanding
+limitations and their disposition. Additional stale displayed
+quotation handling was explicitly deferred; the current watchdog
+remains unchanged. Persisted active audio sessions across process
+death, durable confirmation of storage writes, and dynamic
+instrument selection are not included in this release.
 
 ### Acceptance Criteria
 
@@ -947,10 +1048,11 @@ develop:
 - Incremental implementation.
 - Integration and testing.
 
-Feature branches may be introduced for isolated work. The current
-UX refinement branch is feature/ux-refinement; after validation and
-consolidation, commit and push it, then integrate into develop.
-Do not merge into main until the stable release is approved.
+Feature branches may be introduced for isolated work. The UX branch
+feature/ux-refinement has been committed and pushed as reported.
+The release preparation branch is fix/release-hardening. Review
+and verify integration into develop, then keep main unchanged
+until the signed stable release is validated and approved.
 
 ### Commit Convention
 
@@ -988,8 +1090,9 @@ refactor: remove obsolete activity UI
 
 | Risk | Mitigation |
 |---|---|
-| Existing alarm data loss | Backward-compatible migration and testing |
-| Monitoring regression | Preserve service ownership and test incrementally |
+| Existing alarm data loss | Backward-compatible migration, backup protection, refusal of known write-blocked manual mutations and testing; asynchronous durability is not guaranteed |
+| Monitoring regression | Preserve service ownership and test incrementally; prolonged duration and battery follow-up |
+| Stale displayed quotations | Existing watchdog/reconnection retained; extra UI/form handling deferred |
 | Duplicate WebSocket connections | Maintain a single monitoring service |
 | Incorrect alarm direction | Centralized rules and unit tests |
 | Duplicate alarm triggering or generated TP | Persist trigger state and generated TP together; evaluate generated TP only on later ticks |
@@ -1042,6 +1145,8 @@ Version v1.0.0 shall include:
 - Independent alarm sounds.
 - Improved triggered alarm presentation with IN/TP-specific session accents.
 - Existing background monitoring capabilities.
+- Real application version metadata, known storage write-block
+  feedback, and release-oriented logging cleanup.
 
 The following remain outside the release scope:
 
@@ -1058,6 +1163,7 @@ The following remain outside the release scope:
 - Dedicated instrument detail screen.
 - In-app alarm volume and dedicated sound testing controls.
 - Mandatory application store publication.
+- Additional stale displayed quotation safeguards, durable storage write acknowledgement, interactive data repair, and persisted sounding sessions across process death.
 
 ## 20. Roadmap Maintenance
 
@@ -1072,5 +1178,4 @@ testing, compatibility requirements or maintainability.
 Changes affecting approved functional behavior
 or visual design shall be reviewed before implementation.
 
-Last consolidation: 2026-12-16, covering the approved UX refinement.
-The stable release remains pending until Phase 11 release acceptance.
+Last consolidation: 2026-12-19, covering UX consolidation, release hardening, focused Pixel 8a validation and deferred checks. The stable release remains pending until signing, release validation and Git closure.

@@ -1,134 +1,101 @@
-
 # Deriv Price Alarm
 
-A native Android application for real-time price monitoring
-and customizable price alerts using the Deriv WebSocket API.
+A native Android application for real-time market price monitoring and
+customizable audible alerts using the Deriv WebSocket API.
 
-## Project Status
+## Project status
 
-- Current version: v0.1.0
-- Status: Active development
-- Platform: Android
-- Language: Kotlin
+- Target release: v1.0.0 (versionName 1.0.0, versionCode 2; not yet published).
+- Android application built with Kotlin, Jetpack Compose and Material 3.
+- Minimum Android version: API 26.
+- Intended distribution: private signed APK.
 
 ## Features
 
-### Real-Time Market Monitoring
-
-- Live price updates through WebSocket connections.
-- Simultaneous monitoring of multiple instruments.
-- Automatic reconnection and subscription recovery.
-- Heartbeat mechanism to maintain connection stability.
-
-### Supported Instruments
-
-- Boom 1000
-- Boom 900
-- Crash 900
-- Crash 600
-
-### Price Alarms
-
-- Multiple independent alarms per instrument.
-- Ascending and descending price thresholds.
-- Persistent alarm storage.
-- Individual alarm activation and deactivation.
-- Looping alarm sound.
-- Centralized alarm sound management.
-- Alarm dismissal from Android notifications.
-
-### Background Monitoring
-
-- Android Foreground Service.
-- Monitoring while the screen is locked.
-- Persistent notification with connection status.
-- Partial WakeLock with automatic renewal.
-- Battery optimization management.
-
-### Connection Reliability
-
-- Automatic WebSocket reconnection.
-- Independent tick monitoring for each instrument.
-- Watchdog for stale price detection.
-- Forced reconnection when price updates stop.
-- Audible warnings for prolonged connectivity issues.
-
-## Technologies
-
-- Kotlin
-- Android SDK
-- AndroidX
-- OkHttp
-- WebSocket API
-- JSON
-- SharedPreferences
-- Android Foreground Services
-- MediaPlayer
-- ToneGenerator
-- Gradle
+- Simultaneous live monitoring of Boom 1000, Boom 900, Crash 900 and Crash 600.
+- Automatic WebSocket reconnection and resubscription, heartbeat and
+  per-instrument price watchdog.
+- Multiple independent, persistent price alarms, with IN and TP types and
+  automatically determined trigger directions.
+- Tap to edit an alarm; saving an edited alarm reactivates it.
+- Swipe left or right to delete an alarm; the edit form retains explicit
+  deletion confirmation.
+- On an IN trigger, create a separate, active TP alarm at the IN target
+  plus 10 points for Boom or minus 10 points for Crash.
+- Triggered-alarm presentation with a red IN or green TP session accent,
+  looping sound and a global stop action.
+- Configurable IN and TP sounds (system alarm or custom audio).
+  Bundled audio remains available internally as a playback fallback.
+- Alarm playback uses the Android alarm volume.
+- Foreground monitoring service, persistent notification, renewable partial
+  wake lock, and locked-screen alarm presentation where permitted by Android.
+- Configurable audible connection warnings.
+- Light and dark appearance and persistent settings.
 
 ## Architecture
 
-The application separates the user interface, market
-monitoring, alarm management, and persistent storage.
-
 | Component | Responsibility |
 | --- | --- |
-| MainActivity | User interface and service interaction |
-| PriceMonitoringService | Background monitoring and orchestration |
-| WebSocketClient | WebSocket communication and reconnection |
-| PriceAlarmController | Alarm management and evaluation |
-| PriceAlarmStorage | Persistent alarm storage |
-| PriceAlarm | Alarm data model |
-| MarketSymbol | Supported market definitions |
-| AlarmManager | Audio playback management |
-| PriceSimulator | Price simulation for testing |
+| MainActivity / AlarmActivity | Main UI and triggered-alarm presentation |
+| AppNavHost / AppViewModel | Compose navigation, UI state and service interaction |
+| PriceMonitoringService | Background monitoring and alarm orchestration |
+| WebSocketClient | Market subscriptions, heartbeat and reconnection |
+| PriceAlarmController | Alarm management, evaluation and automatic TP generation |
+| AlarmStorage / PriceAlarmStorage | Alarm persistence using SharedPreferences |
+| AlarmManager | Alarm audio and fallback playback |
+| SettingsRepository | Preferences using DataStore |
+| PriceAlarm / MarketSymbol | Domain data and supported instruments |
 
-## Getting Started
+## Build and test on Windows
 
-### Requirements
+1. Clone the repository and open it in Android Studio.
+2. Sync Gradle and connect an emulator or Android device.
+3. Grant notification permissions as requested; check relevant Android
+   battery and full-screen alarm settings for reliable presentation.
 
-- Android Studio
-- Android SDK
-- Internet connection
-- Android emulator or physical device
+From the repository root in PowerShell:
 
-### Installation
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:connectedDebugAndroidTest
+.\gradlew.bat :app:installDebug
+```
 
-1. Clone the repository.
-2. Open the project in Android Studio.
-3. Synchronize Gradle dependencies.
-4. Build and run the application.
-5. Grant notification permissions when requested.
-6. Configure battery optimization settings for reliable
-   background monitoring.
+The connected tests and installation require an available Android device or
+emulator. A distribution APK requires release signing; signing credentials
+and keys must never be committed to the repository.
 
-## Roadmap
+## Known limitations and future work
 
-- [x] Real-time WebSocket integration
-- [x] Multiple price alarms
-- [x] Persistent alarm storage
-- [x] Background monitoring
-- [x] Automatic reconnection
-- [x] Connection watchdog
-- [x] Connectivity warnings
-- [x] WakeLock renewal
-- [ ] Jetpack Compose migration
-- [ ] Modern Material 3 user interface
-- [ ] Alarm editing and filtering
-- [ ] Customizable sound settings
-- [ ] Configurable connectivity warnings
-- [ ] Extended overnight reliability testing
-- [ ] Production release
+- Only the four supported indices are currently available; configurable
+  instruments are deferred.
+- Additional handling of outdated displayed quotations is deferred.
+- When storage is known to be blocked following a failed recovery, manual
+  alarm changes are refused. Recovered alarms may still trigger while
+  in-memory changes may not persist. Normal asynchronous writes are not
+  independently confirmed as durable.
+- Monitoring and alarm presentation depend on network availability and
+  Android restrictions, including notification permissions, battery policy,
+  alarm volume and Do Not Disturb. Monitoring after force-stop or device
+  reboot is not guaranteed.
+- Focused physical-device checks have been reported successful on Pixel 8a
+  (15/15). The project-specific regression suite contains 106 tests
+  (69 JVM and 37 instrumented), excluding two example tests; the developer
+  confirmed the requested checks. Raw execution reports were not supplied.
+- Controlled duration/battery tests remain in follow-up; systematic
+  Do Not Disturb testing and final signed APK validation/upgrade checks
+  are still outstanding.
+
+## Documentation
+
+- [Functional requirements](docs/functional-requirements.md)
+- [UI design](docs/ui-design.md)
+- [Implementation roadmap](docs/implementation-roadmap.md)
+- [Changelog](CHANGELOG.md)
 
 ## Disclaimer
 
-This application is an independent price monitoring and
-notification tool. It does not execute trades or provide
-financial advice.
-
-Price alerts depend on network availability, Android system
-restrictions, and external API availability. Continuous
-monitoring and alert delivery cannot be guaranteed.
-
-This project is not officially affiliated with Deriv.
+This is an independent price monitoring and notification tool. It does not
+execute trades, provide financial advice or guarantee delivery of alerts.
+It is not officially affiliated with Deriv.

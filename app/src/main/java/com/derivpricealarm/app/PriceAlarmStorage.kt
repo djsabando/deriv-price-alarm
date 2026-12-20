@@ -28,11 +28,12 @@ class PriceAlarmStorage(
         private const val TAG = "PRICE_STORAGE"
     }
 
-    private var storageWritable = true
+    override var isWritable = true
+        private set
 
     override fun saveAlarms(alarms: List<PriceAlarm>) {
 
-        if (!storageWritable) {
+        if (!isWritable) {
 
             Log.e(TAG, "Storage write blocked")
 
@@ -168,7 +169,7 @@ class PriceAlarmStorage(
 
                 } else {
 
-                    storageWritable = false
+                    isWritable = false
 
                     Log.e(
                         TAG,
@@ -183,7 +184,7 @@ class PriceAlarmStorage(
 
             backupOriginalData(jsonString)
 
-            storageWritable = false
+            isWritable = false
 
             Log.e(
                 TAG,

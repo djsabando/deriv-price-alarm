@@ -7,7 +7,7 @@
 | UI framework | Jetpack Compose |
 | Design system | Material 3 |
 | Default theme | Dark Mode |
-| Status | Phase 10 UX refinements implemented and developer-validated; consolidation pending |
+| Status | v1.0.0 release candidate; hardening and focused Pixel validation reported successful; signing and Git closure pending |
 
 ## 1. Design Philosophy
 
@@ -430,6 +430,11 @@ Form-based deletion still requires confirmation.
 The three-dot menu and inline Edit/Delete actions are removed.
 Alarm duplication remains outside scope.
 
+If an alarm operation fails because alarm storage is known to be
+write-blocked, the shared card is not permanently removed or
+changed. After a failed swipe, its dismissal state is reset and
+the navigation host shows the error dialog described in Section 7.7.
+
 ## 7. New Alarm and Edit Alarm Screens
 
 ### 7.1. Layout
@@ -526,9 +531,20 @@ Invalid prices shall display clear validation feedback.
 
 If the current price already satisfies the selected condition,
 the form displays an amber warning and requests confirmation when
-the user attempts to save. Continuing saves the alarm; cancelling
+the user attempts to save. Continuing attempts to save the alarm; cancelling
 preserves the unsaved form state. Triggering can occur on the next
-received quotation.
+received quotation after successful save.
+
+Release hardening reuses the existing AlertDialog titled
+Deriv Price Alarm. Once the service is bound, known write-blocked
+storage also raises this dialog automatically. Failed create,
+edit, delete or activation operations use storage-specific
+feedback instead of claiming success. The exact current message is:
+
+> Se detectó un problema en el almacenamiento de alarmas. Para proteger los datos originales, no se pueden guardar cambios. Las alarmas recuperadas pueden seguir sonando, pero sus cambios y los TP automáticos no quedarán guardados.
+
+The normal alarm flow, color palette and form actions are unchanged.
+No repair, export, or additional settings screen is introduced.
 
 ## 8. Alarm Management Screen
 
@@ -656,7 +672,7 @@ Available settings:
 
 IN and TP sounds shall be independently configurable.
 
-Sound selection offers the Android default alarm sound and a custom device alarm tone through the native picker. IN and TP use the same selection screen with independent saved preferences. The bundled audio remains an internal fallback. Playback uses the Android alarm volume; no dedicated volume or sound testing controls are displayed. Custom URI access after reboot remains a validation item.
+Sound selection offers the Android default alarm sound and a custom device alarm tone through the native picker. IN and TP use the same selection screen with independent saved preferences. The bundled audio remains an internal fallback. Playback uses the Android alarm volume; no dedicated volume or sound testing controls are displayed. Custom sound access after reboot and reopening the app was reported successful on Pixel 8a in 40.1.6.1; other device and system-policy combinations remain unverified.
 
 ### 10.4. Monitoring and Connectivity Section
 
@@ -697,7 +713,7 @@ Available information:
 
 - Acerca de la aplicación.
 - Application name.
-- Installed application version.
+- Installed application version, obtained from BuildConfig.VERSION_NAME (1.0.0 for this candidate).
 
 ## 11. Triggered Alarm Screen
 
@@ -832,6 +848,11 @@ The format shall use:
 
 Internal price comparisons shall use the original
 numeric values rather than rounded display values.
+
+The existing watchdog handles stalled streams by reconnecting.
+Additional UI invalidation, placeholder, or form-blocking behavior
+for stale displayed quotations is deferred by agreement; it is
+not part of this release hardening.
 
 Alarm conditions shall use the corresponding
 comparison operator.
@@ -1014,15 +1035,13 @@ blue, green and rose accents. The Phase 9 icon below supersedes it.
 Adaptive and monochrome resources were introduced; themed icon
 and older-device compatibility checks remain pending.
 
-The Settings version label is currently a provisional v0.2.0
-label, not a verified installed-version value. It must be aligned
-with build metadata before release.
+At the Phase 8 milestone the Settings label was provisional v0.2.0. The 40.1.2 release hardening step replaces it with the actual build version (Section 21).
 
 ## 19. Phase 9 Visual Identity and Implementation Notes
 
 The launcher name remains Deriv Price Alarm. The final minimalist icon uses a flat dark background (#0B111C), blue clock outline (#60A5FA) and green market trend (#34D399). Adaptive foreground and background XML resources and a monochrome variant are retained. The foreground uses a 0.62 scale within the 108-unit viewport. Legacy launcher WebP resources were removed during cleanup; the developer reported successful installation.
 
-TriggeredAlarmCard and TriggeredAlarmScreen are now live components. The provisional navigation destination and PlaceholderScreen were removed. Separate monitoring and alarm notifications coexist; the latter exposes the global stop action. The provisional Settings version label remains a release preparation item.
+TriggeredAlarmCard and TriggeredAlarmScreen are now live components. The provisional navigation destination and PlaceholderScreen were removed. Separate monitoring and alarm notifications coexist; the latter exposes the global stop action. At this milestone the version label remained provisional; it has since been aligned with build metadata in 40.1.2.
 
 ## 20. Phase 10 UX Refinement Notes
 
@@ -1050,3 +1069,23 @@ are reported results, not independently rerun for this document review.
 A configurable instrument grid with an add action and Deriv catalog
 selection is a future design concept. The current release retains the
 four fixed instruments and does not display an add-instrument control.
+
+## 21. Phase 11 Release Hardening Notes
+
+As of 2026-12-19, the approved Phase 10 visual identity and UX
+remain unchanged. Only two user-visible release-hardening details
+were introduced: the real installed version label (Section 10.6)
+and existing-style storage error feedback when manual operations
+cannot be persisted (Sections 6.5 and 7.7).
+
+The developer confirmed the consolidated build and its functional
+checks, then explicitly reported 15/15 focused Pixel 8a checks
+including locked-screen alarm presentation, sound and notification
+controls, background monitoring and custom sound after reopening
+following a reboot. This is a focused device-specific result,
+not independent test execution or validation across all devices.
+
+No new screens, instrument picker, stale quotation treatment, or
+full-screen permission controls are included. Systematic Do Not
+Disturb and duration/battery checks remain in follow-up. Release
+signing and final signed APK validation are pending.

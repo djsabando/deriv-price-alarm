@@ -29,6 +29,8 @@ data class AppUiState(
 
     val triggeredAlarms: List<TriggeredAlarm> = emptyList(),
 
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+
+    val canSaveAlarms: Boolean = true
 
 )

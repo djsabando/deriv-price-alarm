@@ -70,7 +70,14 @@ class AlarmManager(private val context: Context) {
 
         val soundSources = buildSoundSources(preference)
 
-        Log.d(TAG, "Preferencia de sonido: $preference")
+        Log.d(
+            TAG,
+            when (preference) {
+                AlarmSoundPreference.Bundled -> "Preferencia de sonido: Bundled"
+                AlarmSoundPreference.SystemDefault -> "Preferencia de sonido: SystemDefault"
+                is AlarmSoundPreference.Custom -> "Preferencia de sonido: Custom"
+            }
+        )
 
         playSound(soundSources, 0, onResult)
     }

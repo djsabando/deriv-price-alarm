@@ -16,7 +16,12 @@ class PriceAlarmController(
     private val alarms =
         storage.loadAlarms().toMutableList()
 
+    val canSaveAlarms: Boolean
+        get() = storage.isWritable
+
     fun addAlarm(alarm: PriceAlarm): Boolean {
+
+        if (!canSaveAlarms) return false
 
         if (alarms.any { it.id == alarm.id }) {
             return false
@@ -35,6 +40,8 @@ class PriceAlarmController(
         targetPrice: Double,
         alarmType: AlarmType
     ): Boolean {
+
+        if (!canSaveAlarms) return false
 
         if (MarketSymbol.fromSymbol(symbol) == null) {
             return false
@@ -74,7 +81,9 @@ class PriceAlarmController(
         return true
     }
 
-    fun removeAlarm(id: String) {
+    fun removeAlarm(id: String): Boolean {
+
+        if (!canSaveAlarms) return false
 
         val removed = alarms.removeAll {
             it.id == id
@@ -83,6 +92,8 @@ class PriceAlarmController(
         if (removed) {
             saveAlarms()
         }
+
+        return removed
     }
 
     fun getAllAlarms(): List<PriceAlarm> {
@@ -102,11 +113,13 @@ class PriceAlarmController(
     fun setAlarmActive(
         id: String,
         isActive: Boolean
-    ) {
+    ): Boolean {
+
+        if (!canSaveAlarms) return false
 
         val alarm = alarms.find {
             it.id == id
-        } ?: return
+        } ?: return false
 
         alarm.isActive = isActive
 
@@ -115,6 +128,8 @@ class PriceAlarmController(
         }
 
         saveAlarms()
+
+        return true
     }
 
     private fun createAutomaticTp(
@@ -189,6 +204,8 @@ class PriceAlarmController(
 
         alarms.addAll(0, automaticTpAlarms)
 
+        // Preserve in-memory trigger and TP behavior even when writes are blocked.
+        // PriceAlarmStorage protects the original data and logs the refused write.
         saveAlarms()
 
         triggeredAlarms.forEach { alarm ->

@@ -36,6 +36,7 @@ import com.derivpricealarm.app.ui.state.AppUiState
 import com.derivpricealarm.app.ui.viewmodel.AppViewModel
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import com.derivpricealarm.app.BuildConfig
 
 @Composable
 fun LiveAppNavHost(
@@ -49,6 +50,28 @@ fun LiveAppNavHost(
 
     var uiMessage by remember {
         mutableStateOf<String?>(null)
+    }
+
+    val storageErrorMessage =
+        "Se detectó un problema en el almacenamiento de alarmas. " +
+                "Para proteger los datos originales, no se pueden guardar cambios. " +
+                "Las alarmas recuperadas pueden seguir sonando, pero sus cambios " +
+                "y los TP automáticos no quedarán guardados."
+
+    LaunchedEffect(appState.isServiceBound, appState.canSaveAlarms) {
+
+        if (appState.isServiceBound && !appState.canSaveAlarms) {
+            uiMessage = storageErrorMessage
+        }
+    }
+
+    fun showAlarmOperationError(fallback: String) {
+
+        uiMessage = if (!appState.canSaveAlarms) {
+            storageErrorMessage
+        } else {
+            fallback
+        }
     }
 
     var soundPickerCallback by remember {
@@ -134,11 +157,20 @@ fun LiveAppNavHost(
 
                 onDeleteAlarm = { id ->
 
-                    viewModel.removeAlarm(id)
+                    if (!viewModel.removeAlarm(id)) {
+                        showAlarmOperationError(
+                            "No se pudo eliminar la alarma. Inténtalo nuevamente."
+                        )
+                    }
                 },
 
-                onAlarmActiveChange =
-                    viewModel::setAlarmActive,
+                onAlarmActiveChange = { id, enabled ->
+                    if (!viewModel.setAlarmActive(id, enabled)) {
+                        showAlarmOperationError(
+                            "No se pudo cambiar el estado de la alarma. Inténtalo nuevamente."
+                        )
+                    }
+                },
 
                 onViewAllAlarms = {
                     navController.navigate(
@@ -188,11 +220,20 @@ fun LiveAppNavHost(
 
                 onDeleteAlarm = { id ->
 
-                    viewModel.removeAlarm(id)
+                    if (!viewModel.removeAlarm(id)) {
+                        showAlarmOperationError(
+                            "No se pudo eliminar la alarma. Inténtalo nuevamente."
+                        )
+                    }
                 },
 
-                onAlarmActiveChange =
-                    viewModel::setAlarmActive
+                onAlarmActiveChange = { id, enabled ->
+                    if (!viewModel.setAlarmActive(id, enabled)) {
+                        showAlarmOperationError(
+                            "No se pudo cambiar el estado de la alarma. Inténtalo nuevamente."
+                        )
+                    }
+                }
             )
         }
 
@@ -231,8 +272,9 @@ fun LiveAppNavHost(
                     if (success) {
                         navController.popBackStack()
                     } else {
-                        uiMessage =
+                        showAlarmOperationError(
                             "No se pudo crear la alarma. Inténtalo nuevamente."
+                        )
                     }
                 }
             )
@@ -262,7 +304,11 @@ fun LiveAppNavHost(
                     existingAlarm = alarm,
 
                     onDelete = {
-                        viewModel.removeAlarm(alarm.id)
+                        if (!viewModel.removeAlarm(alarm.id)) {
+                            showAlarmOperationError(
+                                "No se pudo eliminar la alarma. Inténtalo nuevamente."
+                            )
+                        }
                     },
 
                     onSave = { market, type, price ->
@@ -277,8 +323,9 @@ fun LiveAppNavHost(
                         if (success) {
                             navController.popBackStack()
                         } else {
-                            uiMessage =
+                            showAlarmOperationError(
                                 "No se pudo actualizar la alarma. Inténtalo nuevamente."
+                            )
                         }
                     }
                 )
@@ -306,7 +353,7 @@ fun LiveAppNavHost(
                     appState.settings.tpAlarmSound
                 ),
 
-                appVersion = "0.2.0",
+                appVersion = BuildConfig.VERSION_NAME,
 
                 onDarkModeChange =
                     viewModel::setDarkMode,
